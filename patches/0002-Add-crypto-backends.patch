@@ -8,17 +8,17 @@ Subject: [PATCH] Add crypto backends
  .../compile/internal/logopt/logopt_test.go    |   5 +
  src/cmd/compile/script_test.go                |   8 ++
  src/cmd/compile/testdata/script/README        |   2 +
- src/cmd/dist/build.go                         |  65 +++++++++++
+ src/cmd/dist/build.go                         |  54 +++++++++
+ src/cmd/dist/build_test.go                    |  29 +++++
  src/cmd/dist/buildtool.go                     |   1 +
- src/cmd/dist/test.go                          |  46 ++++++--
+ src/cmd/dist/test.go                          |  42 +++++--
  src/cmd/go/alldocs.go                         |   3 +
  src/cmd/go/go_boring_test.go                  |   2 +-
  src/cmd/go/go_test.go                         |  11 ++
- src/cmd/go/internal/cfg/cfg.go                |  32 +++++-
+ src/cmd/go/internal/cfg/cfg.go                |  29 ++++-
  src/cmd/go/internal/envcmd/env.go             |   3 +-
  src/cmd/go/internal/help/helpdoc.go           |   3 +
- src/cmd/go/internal/load/pkg.go               |  50 ++++++++-
- src/cmd/go/internal/tool/tool.go              |   9 +-
+ src/cmd/go/internal/load/pkg.go               |  50 +++++++-
  src/cmd/go/script_test.go                     |   3 +
  src/cmd/go/testdata/script/README             |   2 +
  src/cmd/go/testdata/script/darwin_no_cgo.txt  |   1 +
@@ -32,104 +32,105 @@ Subject: [PATCH] Add crypto backends
  src/cmd/internal/moddeps/moddeps_test.go      |   3 +
  .../internal/script/scripttest/conditions.go  |  10 +-
  src/cmd/internal/testdir/testdir_test.go      |   6 +
- src/cmd/link/internal/ld/config.go            |   7 ++
  src/cmd/link/internal/ld/lib.go               |   6 +
  src/cmd/link/link_test.go                     |   8 ++
  src/cmd/link/testdata/script/README           |   2 +
  src/cmd/nm/testdata/script/README             |   2 +
- src/crypto/aes/aes.go                         |   3 +-
+ src/crypto/aes/aes.go                         |  11 +-
  src/crypto/aes/aes_test.go                    |   2 +-
  src/crypto/cipher/cbc.go                      |   8 ++
  src/crypto/cipher/ctr.go                      |   5 +
  src/crypto/cipher/ctr_aes_test.go             |   2 +-
- src/crypto/cipher/gcm.go                      |  48 ++++++--
+ src/crypto/cipher/gcm.go                      |  33 +++++-
  src/crypto/des/cipher.go                      |   9 ++
  src/crypto/dsa/dsa.go                         |  41 +++++++
  src/crypto/dsa/dsa_test.go                    |   8 ++
  src/crypto/ecdh/ecdh.go                       |   3 +-
  src/crypto/ecdh/nist.go                       |   3 +-
- src/crypto/ecdh/x25519.go                     |  43 ++++----
- src/crypto/ecdsa/ecdsa.go                     |  19 +++-
+ src/crypto/ecdh/x25519.go                     |  50 ++++----
+ src/crypto/ecdsa/ecdsa.go                     |  13 +-
  src/crypto/ed25519/ed25519.go                 |  12 +-
  src/crypto/ed25519/ed25519_test.go            |  18 ++-
- src/crypto/fips140/enforcement_test.go        |   4 +
  src/crypto/fips140/fips140.go                 |   3 +-
- src/crypto/hkdf/hkdf.go                       |   9 +-
+ src/crypto/hkdf/hkdf.go                       |  18 +--
  src/crypto/hkdf/hkdf_test.go                  |   2 +-
- src/crypto/hmac/hmac.go                       |   3 +-
+ src/crypto/hmac/hmac.go                       |   9 +-
  src/crypto/hmac/hmac_test.go                  |   2 +-
  src/crypto/hpke/aead.go                       |   2 +-
  src/crypto/internal/cryptotest/fips140.go     |   8 ++
  .../internal/cryptotest/implementations.go    |   2 +-
- src/crypto/internal/fips140hash/hash.go       |  16 ++-
- .../internal/fips140only/fips140only.go       |  11 +-
- .../internal/fips140only/fips140only_test.go  |  27 ++++-
+ src/crypto/internal/fips140hash/hash.go       |  31 ++---
+ .../internal/fips140only/fips140only.go       |  14 ++-
+ .../internal/fips140only/fips140only_test.go  |  19 ++-
+ .../internal/fips140only/hash_fips140v1.0.go  |   6 +-
+ .../internal/fips140only/hash_fips140v1.28.go |   5 +-
  src/crypto/internal/fips140test/acvp_test.go  |   6 +
  src/crypto/internal/fips140test/cast_test.go  |   2 +
  src/crypto/internal/fips140test/fips_test.go  |   3 +-
  src/crypto/internal/rand/rand.go              |   3 +-
- src/crypto/md5/md5.go                         |  12 ++
+ src/crypto/md5/md5.go                         |   9 ++
  src/crypto/md5/md5_test.go                    |  18 ++-
- src/crypto/mldsa/mldsa_fips140v1.26.go        |  15 ++-
- src/crypto/mldsa/mldsa_test.go                |  56 +++++++++-
+ src/crypto/mldsa/mldsa_fips140v1.26.go        |  40 +++----
+ src/crypto/mldsa/mldsa_test.go                |  56 ++++++++-
  src/crypto/mlkem/mlkem.go                     |   3 +-
+ src/crypto/mlkem/mlkem_test.go                |  13 +-
  src/crypto/pbkdf2/pbkdf2.go                   |   3 +-
  src/crypto/pbkdf2/pbkdf2_test.go              |   6 +-
  src/crypto/purego_test.go                     |   2 +-
  src/crypto/rand/rand.go                       |   3 +-
  src/crypto/rand/rand_test.go                  |   9 +-
+ src/crypto/rand/text_test.go                  |   9 +-
  src/crypto/rc4/rc4.go                         |  20 ++++
  src/crypto/rsa/fips.go                        |   3 +-
- src/crypto/rsa/pkcs1v15.go                    |   3 +-
+ src/crypto/rsa/pkcs1v15.go                    |  27 +++--
  src/crypto/rsa/rsa.go                         |  36 +++---
- src/crypto/rsa/rsa_test.go                    |  13 ++-
- src/crypto/sha1/sha1.go                       |  13 ++-
+ src/crypto/rsa/rsa_test.go                    |  13 +-
+ src/crypto/sha1/sha1.go                       |  15 ++-
  src/crypto/sha1/sha1_test.go                  |  14 ++-
  src/crypto/sha256/sha256.go                   |  15 +--
- src/crypto/sha256/sha256_test.go              |  42 ++++++-
- src/crypto/sha3/sha3.go                       |  36 +++---
- src/crypto/sha3/sha3_test.go                  |  32 +++++-
+ src/crypto/sha256/sha256_test.go              |  38 +++++-
+ src/crypto/sha3/sha3.go                       |  41 ++-----
+ src/crypto/sha3/sha3_test.go                  |  32 ++++-
  src/crypto/sha512/sha512.go                   |  27 +----
- src/crypto/sha512/sha512_test.go              |  33 +++++-
+ src/crypto/sha512/sha512_test.go              |  25 +++-
  src/crypto/systemcrypto_nocgo_freebsd.go      |  17 +++
  src/crypto/systemcrypto_nocgo_linux.go        |  18 +++
- src/crypto/tls/bogo_shim_test.go              |   9 ++
+ src/crypto/tls/bogo_shim_test.go              |   4 +
  src/crypto/tls/certificates_generator_test.go |   4 +
- src/crypto/tls/cipher_suites.go               |   9 +-
+ src/crypto/tls/cipher_suites.go               |  10 +-
  src/crypto/tls/fipsonly/fipsonly.go           |   2 +-
  src/crypto/tls/fipsonly/fipsonly_test.go      |   2 +-
  src/crypto/tls/handshake_client.go            |  18 ++-
  src/crypto/tls/handshake_client_tls13.go      |   3 +-
  src/crypto/tls/handshake_server.go            |  15 ++-
- src/crypto/tls/handshake_server_tls13.go      |   6 +-
+ src/crypto/tls/handshake_server_tls13.go      |   3 +-
  src/crypto/tls/handshake_test.go              |   3 +-
  src/crypto/tls/key_schedule.go                |   3 +-
- src/crypto/tls/prf.go                         |  19 +++-
+ src/crypto/tls/prf.go                         |  21 +++-
  src/crypto/x509/verify_test.go                |   2 +-
- src/go/build/deps_test.go                     | 104 +++++++++++++++---
+ src/go/build/deps_test.go                     | 111 +++++++++++++++---
  src/hash/example_test.go                      |   2 +
  src/hash/marshal_test.go                      |   4 +
  src/internal/buildcfg/cfg.go                  |   2 +
- src/internal/buildcfg/cfg_test.go             |  49 +++++++++
+ src/internal/buildcfg/cfg_test.go             |  48 ++++++++
  src/internal/buildcfg/exp.go                  |  22 ++++
  src/internal/cfg/cfg.go                       |   1 +
  src/internal/platform/supported.go            |  10 ++
  src/internal/systemcrypto/systemcrypto.go     |  20 ++++
  .../systemcrypto/systemcrypto_test.go         |  60 ++++++++++
  src/net/lookup_test.go                        |   3 +
- src/os/exec/exec_test.go                      |   9 ++
  src/syscall/syscall_windows.go                |   3 +
- 115 files changed, 1220 insertions(+), 247 deletions(-)
+ 116 files changed, 1250 insertions(+), 293 deletions(-)
  create mode 100644 src/crypto/systemcrypto_nocgo_freebsd.go
  create mode 100644 src/crypto/systemcrypto_nocgo_linux.go
  create mode 100644 src/internal/systemcrypto/systemcrypto.go
  create mode 100644 src/internal/systemcrypto/systemcrypto_test.go
 
 diff --git a/.gitignore b/.gitignore
-index 344b31f7ac1c1d..b4583113d5aa15 100644
+index 6d8e986cbeb085c3255ea995fa1a782040567338..cb94ddbb7753112759d2e468ae95dc0946c43903 100644
 --- a/.gitignore
 +++ b/.gitignore
-@@ -47,6 +47,8 @@ _testmain.go
+@@ -48,6 +48,8 @@ _testmain.go
  /test/run.out
  /test/times.out
  
@@ -139,7 +140,7 @@ index 344b31f7ac1c1d..b4583113d5aa15 100644
  # For files created by specific development environment (e.g. editor),
  # use alternative ways to exclude files from git.
 diff --git a/src/cmd/compile/internal/logopt/logopt_test.go b/src/cmd/compile/internal/logopt/logopt_test.go
-index 1edabf9fb7ff04..5e9fc3507485bc 100644
+index 8dbbd09baaf36104e343089e9d754a60d58ed79d..be3d12502e06549a4c3f8e9877fa0ce4324355f3 100644
 --- a/src/cmd/compile/internal/logopt/logopt_test.go
 +++ b/src/cmd/compile/internal/logopt/logopt_test.go
 @@ -5,6 +5,7 @@
@@ -152,8 +153,8 @@ index 1edabf9fb7ff04..5e9fc3507485bc 100644
  	"path/filepath"
 @@ -148,6 +149,10 @@ func s15a8(x *[15]int64) [15]int64 {
  		goos0 := runtime.GOOS
- 		if runtime.GOARCH == "amd64" { // Test many things with "linux" (wasm will get "js")
- 			arches = []string{"arm", "arm64", "386", "amd64", "mips", "mips64", "loong64", "ppc64le", "riscv64", "s390x", "wasm"}
+ 		if runtime.GOARCH == "amd64" { // Test many things with "linux" (wasm will get "js", wasm32 will get "wasip1")
+ 			arches = []string{"arm", "arm64", "386", "amd64", "mips", "mips64", "loong64", "ppc64le", "riscv64", "s390x", "wasm", "wasm32"}
 +			if systemcrypto.Enabled() {
 +				// SystemCrypto does not support cross-compilation on all architectures.
 +				arches = []string{"arm", "arm64", "386", "amd64", "loong64", "ppc64le", "riscv64", "s390x"}
@@ -162,7 +163,7 @@ index 1edabf9fb7ff04..5e9fc3507485bc 100644
  		}
  
 diff --git a/src/cmd/compile/script_test.go b/src/cmd/compile/script_test.go
-index 0e32e0769ee2e2..552dfe13dd6a05 100644
+index 0e32e0769ee2e2ca8b38ff978bb7547caebf7954..552dfe13dd6a05ace594f6e30605b7e8a7cf4188 100644
 --- a/src/cmd/compile/script_test.go
 +++ b/src/cmd/compile/script_test.go
 @@ -7,6 +7,7 @@ package main
@@ -188,7 +189,7 @@ index 0e32e0769ee2e2..552dfe13dd6a05 100644
  	if doReplacement {
  		if testCompiler == "" {
 diff --git a/src/cmd/compile/testdata/script/README b/src/cmd/compile/testdata/script/README
-index 9ec997a138f0f2..09c4e7955ec162 100644
+index 9ec997a138f0f27be42882b819a1531f63600394..09c4e7955ec162ab5092619880b50dbc1b43bba6 100644
 --- a/src/cmd/compile/testdata/script/README
 +++ b/src/cmd/compile/testdata/script/README
 @@ -281,6 +281,8 @@ The available conditions are:
@@ -201,10 +202,10 @@ index 9ec997a138f0f2..09c4e7955ec162 100644
  	testing.Verbose()
  
 diff --git a/src/cmd/dist/build.go b/src/cmd/dist/build.go
-index ae97882d574eb7..8b7742f0ae42e0 100644
+index e3dfb6f0e6efa0ca6722f2a3e295a05fd72d8875..59d05778bfb0461971e67f838ac86ff034f5b9e2 100644
 --- a/src/cmd/dist/build.go
 +++ b/src/cmd/dist/build.go
-@@ -894,6 +894,68 @@ func toolenv() []string {
+@@ -895,6 +895,57 @@ func toolenv() []string {
  		// still have full paths for stack traces for compiler crashes and the like.
  		env = append(env, "GOFLAGS=-trimpath -ldflags=-w -gcflags=cmd/...=-dwarf=false")
  	}
@@ -229,13 +230,7 @@ index ae97882d574eb7..8b7742f0ae42e0 100644
 +	}
 +
 +	// Not found, use the current environment.
-+	val := os.Getenv(name)
-+	if val == "" {
-+		val = fn("")
-+	} else {
-+		val = fn(val)
-+	}
-+	return append(env, name+"="+val)
++	return append(env, name+"="+fn(os.Getenv(name)))
 +}
 +
 +// toolenvMicrosoft appends Microsoft-specific environment variables to env.
@@ -257,23 +252,18 @@ index ae97882d574eb7..8b7742f0ae42e0 100644
 +		goflags := strings.Fields(value)
 +		// If -tags= is already set, append "ms_skipfipscheck" to it.
 +		// If not, add it as a new flag.
-+		var found bool
 +		for i, e := range goflags {
 +			if value, ok := strings.CutPrefix(e, "-tags="); ok {
 +				goflags[i] = "-tags=" + value + ",ms_skipfipscheck"
-+				found = true
-+				break
++				return strings.Join(goflags, " ")
 +			}
 +		}
-+		if !found {
-+			goflags = append(goflags, "-tags=ms_skipfipscheck")
-+		}
-+		return strings.Join(goflags, " ")
++		return strings.Join(append(goflags, "-tags=ms_skipfipscheck"), " ")
 +	})
  	return env
  }
  
-@@ -1141,7 +1203,10 @@ func cmdbootstrap() {
+@@ -1142,7 +1193,10 @@ func cmdbootstrap() {
  	}
  
  	staleSpan := startSpan("staleness checks")
@@ -284,11 +274,54 @@ index ae97882d574eb7..8b7742f0ae42e0 100644
  	checkNotStale(toolenv(), gorootBinGo, toolsToInstall...)
  	staleSpan.done()
  	if debug {
+diff --git a/src/cmd/dist/build_test.go b/src/cmd/dist/build_test.go
+index 36bf54c305a3c21b18a282c4790e986382509da7..51439fb5e0d559fbeebd8cfb807e3668501e7338 100644
+--- a/src/cmd/dist/build_test.go
++++ b/src/cmd/dist/build_test.go
+@@ -6,9 +6,38 @@ package main
+ 
+ import (
+ 	"internal/platform"
++	"slices"
+ 	"testing"
+ )
+ 
++func TestToolenvMicrosoft(t *testing.T) {
++	for _, tt := range []struct {
++		name, flags, want string
++	}{
++		{"empty", "", "-tags=ms_skipfipscheck"},
++		{"other flags", "-trimpath -ldflags=-w", "-trimpath -ldflags=-w -tags=ms_skipfipscheck"},
++		{"existing tags", "-tags=first,second -trimpath", "-tags=first,second,ms_skipfipscheck -trimpath"},
++		{"repeated tags", "-tags=first -tags=second", "-tags=first,ms_skipfipscheck -tags=second"},
++		{"whitespace", " \t-trimpath  -tags= \t", "-trimpath -tags=,ms_skipfipscheck"},
++	} {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Setenv("GOFLAGS", tt.flags)
++			t.Setenv("MS_GO_NOSYSTEMCRYPTO", "0")
++			want := []string{"MS_GO_NOSYSTEMCRYPTO=1", "GOFLAGS=" + tt.want}
++			if got := toolenvMicrosoft(nil); !slices.Equal(got, want) {
++				t.Errorf("inherited environment = %q, want %q", got, want)
++			}
++
++			env := []string{"OTHER=keep", "GOFLAGS=" + tt.flags, "MS_GO_NOSYSTEMCRYPTO=0"}
++			t.Setenv("GOFLAGS", "-tags=ignored")
++			want = []string{"OTHER=keep", "GOFLAGS=" + tt.want, "MS_GO_NOSYSTEMCRYPTO=1"}
++			if got := toolenvMicrosoft(env); !slices.Equal(got, want) {
++				t.Errorf("explicit environment = %q, want %q", got, want)
++			}
++		})
++	}
++}
++
+ // TestMustLinkExternal verifies that the mustLinkExternal helper
+ // function matches internal/platform.MustLinkExternal.
+ func TestMustLinkExternal(t *testing.T) {
 diff --git a/src/cmd/dist/buildtool.go b/src/cmd/dist/buildtool.go
-index 1d9d3fc288663c..12a1e07950ef04 100644
+index 2d8d1f0671f331517739e0a0348893ba52b91896..34415f3e46e78a2c68cea4b1008e9cbef1d31fd2 100644
 --- a/src/cmd/dist/buildtool.go
 +++ b/src/cmd/dist/buildtool.go
-@@ -162,6 +162,7 @@ var bootstrapDirs = []string{
+@@ -164,6 +164,7 @@ var bootstrapDirs = []string{
  	"internal/singleflight",
  	"internal/strconv",
  	"internal/syslist",
@@ -297,10 +330,10 @@ index 1d9d3fc288663c..12a1e07950ef04 100644
  	"internal/types/errors",
  	"internal/unsafeheader",
 diff --git a/src/cmd/dist/test.go b/src/cmd/dist/test.go
-index 81fdf5983debee..503d4e71837059 100644
+index 551a9072d13149e9a40e8aeaa7eafabffc04c46a..701533f9924e842a66eeb22d9318293af21a0083 100644
 --- a/src/cmd/dist/test.go
 +++ b/src/cmd/dist/test.go
-@@ -158,10 +158,12 @@ func (t *tester) run() {
+@@ -165,11 +165,13 @@ func (t *tester) run() {
  		}
  	}
  
@@ -309,25 +342,30 @@ index 81fdf5983debee..503d4e71837059 100644
  	if t.rebuild {
  		t.out("Building packages and commands.")
  		// Force rebuild the whole toolchain.
--		goInstall(toolenv(), gorootBinGo, append([]string{"-a"}, toolchain...)...)
-+		goInstall(toolenv(), gorootBinGo, append([]string{"-a"}, append(tags, toolchain...)...)...)
+ 		rebuildSpan := startSpan("rebuild toolchain")
+-		goInstall(toolenv(), gorootBinGo, append(append(maybeTraceFlag("rebuildToolchain"), "-a"), toolchain...)...)
++		goInstall(toolenv(), gorootBinGo, slices.Concat(append(maybeTraceFlag("rebuildToolchain"), "-a"), tags, toolchain)...)
+ 		rebuildSpan.done()
  	}
  
- 	if !t.listMode {
-@@ -178,9 +180,9 @@ func (t *tester) run() {
- 			// and virtualization we usually start with a clean GOCACHE, so we would
+@@ -188,13 +190,13 @@ func (t *tester) run() {
  			// end up rebuilding large parts of the standard library that aren't
  			// otherwise relevant to the actual set of packages under test.
--			goInstall(toolenv(), gorootBinGo, toolchain...)
--			goInstall(toolenv(), gorootBinGo, toolchain...)
--			goInstall(toolenv(), gorootBinGo, toolsToInstall...)
-+			goInstall(toolenv(), gorootBinGo, append(tags, toolchain...)...)
-+			goInstall(toolenv(), gorootBinGo, append(tags, toolchain...)...)
-+			goInstall(toolenv(), gorootBinGo, append(tags, "cmd")...)
+ 			toolchain1Span := startSpan("toolchain1")
+-			goInstall(toolenv(), gorootBinGo, append(maybeTraceFlag("toolchain1"), toolchain...)...)
++			goInstall(toolenv(), gorootBinGo, slices.Concat(maybeTraceFlag("toolchain1"), tags, toolchain)...)
+ 			toolchain1Span.done()
+ 			toolchain2Span := startSpan("toolchain2")
+-			goInstall(toolenv(), gorootBinGo, append(maybeTraceFlag("toolchain2"), toolchain...)...)
++			goInstall(toolenv(), gorootBinGo, slices.Concat(maybeTraceFlag("toolchain2"), tags, toolchain)...)
+ 			toolchain2Span.done()
+ 			toolsSpan := startSpan("tools")
+-			goInstall(toolenv(), gorootBinGo, append(maybeTraceFlag("tools"), toolsToInstall...)...)
++			goInstall(toolenv(), gorootBinGo, slices.Concat(maybeTraceFlag("tools"), tags, toolsToInstall)...)
+ 			toolsSpan.done()
  		}
  	}
- 
-@@ -719,7 +721,7 @@ func (t *tester) registerTests() {
+@@ -782,7 +784,7 @@ func (t *tester) registerTests() {
  	})
  
  	// Check that all crypto packages compile (and test correctly, in longmode) with fips.
@@ -336,7 +374,7 @@ index 81fdf5983debee..503d4e71837059 100644
  		// Test standard crypto packages with fips140=on.
  		t.registerTest("GOFIPS140=latest go test crypto/...", &goTest{
  			variant: "gofips140",
-@@ -783,7 +785,9 @@ func (t *tester) registerTests() {
+@@ -852,7 +854,9 @@ func (t *tester) registerTests() {
  	}
  
  	// Test ios/amd64 for the iOS simulator.
@@ -347,18 +385,7 @@ index 81fdf5983debee..503d4e71837059 100644
  		t.registerTest("GOOS=ios on darwin/amd64",
  			&goTest{
  				variant:  "amd64ios",
-@@ -1020,7 +1024,9 @@ func (t *tester) registerTests() {
- 		t.registerRaceTests()
- 	}
- 
--	if goos != "android" && !t.iOS() {
-+	// cmd/internal/testdir uses -buildmode=exe on darwin,
-+	// which is not supported by systemcrypto.
-+	if goos != "android" && !t.iOS() && !systemCryptoEnabled() {
- 		// Only start multiple test dir shards on builders,
- 		// where they get distributed to multiple machines.
- 		// See issues 20141 and 31834.
-@@ -1376,12 +1382,11 @@ func (t *tester) registerCgoTests(heading string) {
+@@ -1526,12 +1530,11 @@ func (t *tester) registerCgoTests(heading string) {
  			// a C linker warning on Linux.
  			// in function `bio_ip_and_port_to_socket_and_addr':
  			// warning: Using 'getaddrinfo' in statically linked applications requires at runtime the shared libraries from the glibc version used for linking
@@ -372,7 +399,7 @@ index 81fdf5983debee..503d4e71837059 100644
  			// Static linking tests
  			if goos != "android" && p != "netbsd/arm" && !t.msan && !t.asan {
  				// TODO(#56629): Why does this fail on netbsd-arm?
-@@ -1909,3 +1914,26 @@ func goexperiments(exps ...string) string {
+@@ -2055,3 +2058,26 @@ func goexperiments(exps ...string) string {
  	return existing + strings.Join(exps, ",")
  
  }
@@ -400,10 +427,10 @@ index 81fdf5983debee..503d4e71837059 100644
 +	return enabled
 +}
 diff --git a/src/cmd/go/alldocs.go b/src/cmd/go/alldocs.go
-index 5343762633aafa..2ff19983542a25 100644
+index b6bda0bfbaecbccf03276168a70b1409993ae65e..f8049fd8af50be7028f25d2df374665cf6e13a30 100644
 --- a/src/cmd/go/alldocs.go
 +++ b/src/cmd/go/alldocs.go
-@@ -2633,6 +2633,9 @@
+@@ -2641,6 +2641,9 @@
  //		mentioned will be considered insecure by 'go get'.
  //		Because the variable is defined by Git, the default value cannot
  //		be set using 'go env -w'.
@@ -414,7 +441,7 @@ index 5343762633aafa..2ff19983542a25 100644
  // Additional information available from 'go env' but not read from the environment:
  //
 diff --git a/src/cmd/go/go_boring_test.go b/src/cmd/go/go_boring_test.go
-index c7acc7dd0b9849..8f94ea4b7dd4b6 100644
+index c7acc7dd0b98490043d8fd15ff4d690c580ebfb6..8f94ea4b7dd4b62e866d28a7895cb6f7a3659b1e 100644
 --- a/src/cmd/go/go_boring_test.go
 +++ b/src/cmd/go/go_boring_test.go
 @@ -2,7 +2,7 @@
@@ -427,7 +454,7 @@ index c7acc7dd0b9849..8f94ea4b7dd4b6 100644
  package main_test
  
 diff --git a/src/cmd/go/go_test.go b/src/cmd/go/go_test.go
-index a38198345b6c14..b178010181a8ab 100644
+index bc7bd038fd780fbb76c7727a9b2f0644c90cd2bc..baa97b15149796a344b74aee448e8a377ffa7557 100644
 --- a/src/cmd/go/go_test.go
 +++ b/src/cmd/go/go_test.go
 @@ -15,6 +15,7 @@ import (
@@ -452,7 +479,7 @@ index a38198345b6c14..b178010181a8ab 100644
  
  		if testGOROOT := os.Getenv("TESTGO_GOROOT"); testGOROOT != "" {
  			// Disallow installs to the GOROOT from which testgo was built.
-@@ -1731,6 +1739,9 @@ func TestGenerateUsesBuildContext(t *testing.T) {
+@@ -1733,6 +1741,9 @@ func TestGenerateUsesBuildContext(t *testing.T) {
  }
  
  func TestGoEnv(t *testing.T) {
@@ -463,10 +490,10 @@ index a38198345b6c14..b178010181a8ab 100644
  	tg.parallel()
  	defer tg.cleanup()
 diff --git a/src/cmd/go/internal/cfg/cfg.go b/src/cmd/go/internal/cfg/cfg.go
-index 5c34612f5d2a95..43d9fea576d302 100644
+index 99eef6a822e98c72347411dfb6fe85b867f4e8db..dc356a54c9a5825cef35abde5e034a87f7ed2de0 100644
 --- a/src/cmd/go/internal/cfg/cfg.go
 +++ b/src/cmd/go/internal/cfg/cfg.go
-@@ -14,11 +14,13 @@ import (
+@@ -13,11 +13,13 @@ import (
  	"internal/buildcfg"
  	"internal/cfg"
  	"internal/platform"
@@ -477,32 +504,29 @@ index 5c34612f5d2a95..43d9fea576d302 100644
  	"path/filepath"
  	"runtime"
 +	"runtime/debug"
+ 	"slices"
  	"strings"
  	"sync"
- 	"time"
-@@ -234,6 +236,21 @@ func ForceHost() {
+@@ -246,6 +248,18 @@ func ForceHost() {
  	BuildContext = defaultContext()
  	// Call SetGOROOT to properly set the GOROOT on the new context.
  	SetGOROOT(Getenv("GOROOT"), false)
-+	// The Microsoft build of Go might be built with non-default
-+	// GOEXPERIMENT and BuildTags, so we need to get them from
-+	// the build info.
++	// Build builtin tools with the go command's build tags (including
++	// ms_skipfipscheck), but keep the caller's GOEXPERIMENT.
 +	bi, ok := debug.ReadBuildInfo()
 +	if !ok {
 +		panic("missing build info")
 +	}
 +	for _, s := range bi.Settings {
-+		switch s.Key {
-+		case "-tags":
++		if s.Key == "-tags" {
 +			BuildContext.BuildTags = strings.Split(s.Value, ",")
-+		case "GOEXPERIMENT":
-+			RawGOEXPERIMENT = s.Value
++			break
 +		}
 +	}
  	// Recompute experiments: the settings determined depend on GOOS and GOARCH.
  	// This will also update the BuildContext's tool tags to include the new
  	// experiment tags.
-@@ -316,10 +333,23 @@ func computeExperiment() {
+@@ -328,10 +342,23 @@ func computeExperiment() {
  
  	// Add build tags based on the experiments in effect.
  	exps := Experiment.Enabled()
@@ -528,10 +552,10 @@ index 5c34612f5d2a95..43d9fea576d302 100644
  }
  
 diff --git a/src/cmd/go/internal/envcmd/env.go b/src/cmd/go/internal/envcmd/env.go
-index e648110e0136a8..c8e949c5e933ec 100644
+index 5bcb9218e35b50a0ca12d008921e06190a3fc07e..3d74909256976c76e7900071526f37889e41f82e 100644
 --- a/src/cmd/go/internal/envcmd/env.go
 +++ b/src/cmd/go/internal/envcmd/env.go
-@@ -124,6 +124,7 @@ func MkEnv() []cfg.EnvVar {
+@@ -125,6 +125,7 @@ func MkEnv() []cfg.EnvVar {
  		{Name: "GOTOOLDIR", Value: build.ToolDir},
  		{Name: "GOVCS", Value: cfg.GOVCS},
  		{Name: "GOVERSION", Value: runtime.Version()},
@@ -539,7 +563,7 @@ index e648110e0136a8..c8e949c5e933ec 100644
  	}
  
  	for i := range env {
-@@ -132,7 +133,7 @@ func MkEnv() []cfg.EnvVar {
+@@ -133,7 +134,7 @@ func MkEnv() []cfg.EnvVar {
  			if env[i].Value != "on" && env[i].Value != "" {
  				env[i].Changed = true
  			}
@@ -549,10 +573,10 @@ index e648110e0136a8..c8e949c5e933ec 100644
  				env[i].Changed = true
  			}
 diff --git a/src/cmd/go/internal/help/helpdoc.go b/src/cmd/go/internal/help/helpdoc.go
-index b305457a23d104..5154aa0be0007c 100644
+index 362d0af9dc25701906653bae864753365c8d4f00..240754356ed4172d5f325116b1eea00d1493c5ab 100644
 --- a/src/cmd/go/internal/help/helpdoc.go
 +++ b/src/cmd/go/internal/help/helpdoc.go
-@@ -755,6 +755,9 @@ Special-purpose environment variables:
+@@ -763,6 +763,9 @@ Special-purpose environment variables:
  		mentioned will be considered insecure by 'go get'.
  		Because the variable is defined by Git, the default value cannot
  		be set using 'go env -w'.
@@ -563,10 +587,10 @@ index b305457a23d104..5154aa0be0007c 100644
  Additional information available from 'go env' but not read from the environment:
  
 diff --git a/src/cmd/go/internal/load/pkg.go b/src/cmd/go/internal/load/pkg.go
-index 56ad32276bb059..b3fab4bd0f358f 100644
+index 431559c6974a8f0798e00e276b9c866b7d18838c..10246f06a85180aef97b796a01d971fbe4a28163 100644
 --- a/src/cmd/go/internal/load/pkg.go
 +++ b/src/cmd/go/internal/load/pkg.go
-@@ -16,6 +16,7 @@ import (
+@@ -15,6 +15,7 @@ import (
  	"go/token"
  	"internal/godebug"
  	"internal/platform"
@@ -574,7 +598,7 @@ index 56ad32276bb059..b3fab4bd0f358f 100644
  	"io/fs"
  	"os"
  	pathpkg "path"
-@@ -919,7 +920,7 @@ func loadPackageData(ld *modload.Loader, ctx context.Context, path, parentPath,
+@@ -914,7 +915,7 @@ func loadPackageData(ld *modload.Loader, ctx context.Context, path, parentPath,
  		}
  		if r.dir != "" {
  			var buildMode build.ImportMode
@@ -583,7 +607,7 @@ index 56ad32276bb059..b3fab4bd0f358f 100644
  			if !cfg.ModulesEnabled {
  				buildMode = build.ImportComment
  			} else {
-@@ -949,7 +950,7 @@ func loadPackageData(ld *modload.Loader, ctx context.Context, path, parentPath,
+@@ -944,7 +945,7 @@ func loadPackageData(ld *modload.Loader, ctx context.Context, path, parentPath,
  			}
  			if modroot != "" {
  				if rp, err := modindex.GetPackage(modroot, r.dir); err == nil {
@@ -592,7 +616,7 @@ index 56ad32276bb059..b3fab4bd0f358f 100644
  					goto Happy
  				} else if !errors.Is(err, modindex.ErrNotIndexed) {
  					base.Fatal(err)
-@@ -997,7 +998,8 @@ func loadPackageData(ld *modload.Loader, ctx context.Context, path, parentPath,
+@@ -992,7 +993,8 @@ func loadPackageData(ld *modload.Loader, ctx context.Context, path, parentPath,
  				// Not vendoring, or we already found the vendored path.
  				buildMode |= build.IgnoreVendor
  			}
@@ -602,7 +626,7 @@ index 56ad32276bb059..b3fab4bd0f358f 100644
  		}
  		data.p.ImportPath = r.path
  
-@@ -1022,6 +1024,42 @@ func loadPackageData(ld *modload.Loader, ctx context.Context, path, parentPath,
+@@ -1017,6 +1019,42 @@ func loadPackageData(ld *modload.Loader, ctx context.Context, path, parentPath,
  	return p, loaded, err
  }
  
@@ -645,7 +669,7 @@ index 56ad32276bb059..b3fab4bd0f358f 100644
  // importSpec describes an import declaration in source code. It is used as a
  // cache key for resolvedImportCache.
  type importSpec struct {
-@@ -1543,6 +1581,9 @@ func disallowInternal(ld *modload.Loader, ctx context.Context, srcDir string, im
+@@ -1538,6 +1576,9 @@ func disallowInternal(ld *modload.Loader, ctx context.Context, srcDir string, im
  		}
  		goto Error
  	}
@@ -655,7 +679,7 @@ index 56ad32276bb059..b3fab4bd0f358f 100644
  
  	if p.Module == nil {
  		parent := p.Dir[:i+len(p.Dir)-len(p.ImportPath)]
-@@ -2447,6 +2488,9 @@ func (p *Package) setBuildInfo(ctx context.Context, f *modfetch.Fetcher, autoVCS
+@@ -2443,6 +2484,9 @@ func (p *Package) setBuildInfo(ctx context.Context, f *modfetch.Fetcher, autoVCS
  			buildmode = "archive"
  		}
  	}
@@ -665,39 +689,11 @@ index 56ad32276bb059..b3fab4bd0f358f 100644
  	appendSetting("-buildmode", buildmode)
  	appendSetting("-compiler", cfg.BuildContext.Compiler)
  	if cfg.BuildMod == "vendor" {
-diff --git a/src/cmd/go/internal/tool/tool.go b/src/cmd/go/internal/tool/tool.go
-index 018c808e54de27..5c166f90cb19bb 100644
---- a/src/cmd/go/internal/tool/tool.go
-+++ b/src/cmd/go/internal/tool/tool.go
-@@ -371,6 +371,10 @@ func buildAndRunBuiltinTool(ld *modload.Loader, ctx context.Context, toolName, t
- 	// Override GOOS and GOARCH for the build to build the tool using
- 	// the same GOOS and GOARCH as this go command.
- 	cfg.ForceHost()
-+	// The tool might build some additional packages, set the GOEXPERIMENT
-+	// environment variable to the one we just computed in cfg.ForceHost.
-+	originalGOEXPERIMENT := os.Getenv("GOEXPERIMENT")
-+	os.Setenv("GOEXPERIMENT", cfg.RawGOEXPERIMENT)
- 
- 	// Ignore go.mod and go.work: we don't need them, and we want to be able
- 	// to run the tool even if there's an issue with the module or workspace the
-@@ -378,8 +382,11 @@ func buildAndRunBuiltinTool(ld *modload.Loader, ctx context.Context, toolName, t
- 	ld.RootMode = modload.NoRoot
- 
- 	runFunc := func(b *work.Builder, ctx context.Context, a *work.Action) error {
-+		// Now that the tool is built, revert the GOEXPERIMENT
-+		// environment variable to the original value.
-+		env := append(os.Environ(), "GOEXPERIMENT="+originalGOEXPERIMENT)
- 		cmdline := str.StringList(builtTool(a), a.Args)
--		return runBuiltTool(toolName, nil, cmdline)
-+		return runBuiltTool(toolName, env, cmdline)
- 	}
- 
- 	buildAndRunTool(ld, ctx, tool, args, runFunc)
 diff --git a/src/cmd/go/script_test.go b/src/cmd/go/script_test.go
-index ca1492f78a4b4c..0f1087de98bc3b 100644
+index c0598e58352d52de7b16a210688aa305109d7b38..b9d6e2c16d7fd28691f3b777efd29a9b0c497d19 100644
 --- a/src/cmd/go/script_test.go
 +++ b/src/cmd/go/script_test.go
-@@ -293,6 +293,9 @@ var extraEnvKeys = []string{
+@@ -299,6 +299,9 @@ var extraEnvKeys = []string{
  	"GO_TESTING_GOTOOLS", // for gccgo testing
  	"GCCGO",              // for gccgo testing
  	"GCCGOTOOLDIR",       // for gccgo testing
@@ -708,7 +704,7 @@ index ca1492f78a4b4c..0f1087de98bc3b 100644
  
  // updateSum runs 'go mod tidy', 'go list -mod=mod -m all', or
 diff --git a/src/cmd/go/testdata/script/README b/src/cmd/go/testdata/script/README
-index cd0484243fdeed..62e821defaf12c 100644
+index cd0484243fdeed1f0f20bd34dbf05d442becc360..62e821defaf12c007315ac438a23a8860c673b88 100644
 --- a/src/cmd/go/testdata/script/README
 +++ b/src/cmd/go/testdata/script/README
 @@ -421,6 +421,8 @@ The available conditions are:
@@ -721,7 +717,7 @@ index cd0484243fdeed..62e821defaf12c 100644
  	test binary was built with -trimpath
  [verbose]
 diff --git a/src/cmd/go/testdata/script/darwin_no_cgo.txt b/src/cmd/go/testdata/script/darwin_no_cgo.txt
-index fa445925b7c374..248be5160833c1 100644
+index fa445925b7c3740d9d694f55053c68cf679f58dc..248be5160833c1edc79a20382299f16ab1b9bab7 100644
 --- a/src/cmd/go/testdata/script/darwin_no_cgo.txt
 +++ b/src/cmd/go/testdata/script/darwin_no_cgo.txt
 @@ -4,6 +4,7 @@
@@ -733,7 +729,7 @@ index fa445925b7c374..248be5160833c1 100644
  ! stdout runtime/cgo
  
 diff --git a/src/cmd/go/testdata/script/env_changed.txt b/src/cmd/go/testdata/script/env_changed.txt
-index da9560062704e6..a12836ff65fd03 100644
+index ed2ba03156c3489cb0fb2460c248ae9181315995..5699842780b4afb589a98495658d1a808f8938f8 100644
 --- a/src/cmd/go/testdata/script/env_changed.txt
 +++ b/src/cmd/go/testdata/script/env_changed.txt
 @@ -13,6 +13,7 @@ env CGO_CPPFLAGS=nodefault
@@ -761,7 +757,7 @@ index da9560062704e6..a12836ff65fd03 100644
  [GOOS:windows] env GOOS=linux
  [!GOOS:windows] env GOOS=windows
 diff --git a/src/cmd/go/testdata/script/env_cross_build.txt b/src/cmd/go/testdata/script/env_cross_build.txt
-index 91d1cb936d3652..cca75b4be873d0 100644
+index 91d1cb936d36527926105cbba2ce4193a83841e7..cca75b4be873d05ec5d19efb08530894ef935940 100644
 --- a/src/cmd/go/testdata/script/env_cross_build.txt
 +++ b/src/cmd/go/testdata/script/env_cross_build.txt
 @@ -1,6 +1,8 @@
@@ -774,7 +770,7 @@ index 91d1cb936d3652..cca75b4be873d0 100644
  # explicitly configure these, and #46815 doesn't repro if they are.
  env GOOS=
 diff --git a/src/cmd/go/testdata/script/gopath_std_vendor.txt b/src/cmd/go/testdata/script/gopath_std_vendor.txt
-index 4aaf46b5d0f0dc..c231e299d9970f 100644
+index 4aaf46b5d0f0dc55335ea648469dd716488241fa..c231e299d9970f0bb043fae8a60372d300eddb00 100644
 --- a/src/cmd/go/testdata/script/gopath_std_vendor.txt
 +++ b/src/cmd/go/testdata/script/gopath_std_vendor.txt
 @@ -21,11 +21,11 @@ go build .
@@ -792,7 +788,7 @@ index 4aaf46b5d0f0dc..c231e299d9970f 100644
  -- issue16333/issue16333.go --
  package vendoring17
 diff --git a/src/cmd/go/testdata/script/test_android_issue62123.txt b/src/cmd/go/testdata/script/test_android_issue62123.txt
-index 2f46a6b44bffe1..b036dde70ed36e 100644
+index 2f46a6b44bffe18097aee0a2e606eb274fa13048..b036dde70ed36e2b95ea8c91cac575118721ea1d 100644
 --- a/src/cmd/go/testdata/script/test_android_issue62123.txt
 +++ b/src/cmd/go/testdata/script/test_android_issue62123.txt
 @@ -1,3 +1,5 @@
@@ -802,7 +798,7 @@ index 2f46a6b44bffe1..b036dde70ed36e 100644
  
  ! go build -o $devnull cmd/buildid
 diff --git a/src/cmd/go/testdata/script/test_buildvcs.txt b/src/cmd/go/testdata/script/test_buildvcs.txt
-index a85b3f0d3da3ea..506753a0ea2834 100644
+index a85b3f0d3da3eac3a94388a623de0f42a5b6c3a6..506753a0ea28347d5821da756b31930384d9d9bf 100644
 --- a/src/cmd/go/testdata/script/test_buildvcs.txt
 +++ b/src/cmd/go/testdata/script/test_buildvcs.txt
 @@ -21,6 +21,7 @@ stdout 'unexpected VCS setting: vcs\.modified=true'
@@ -814,7 +810,7 @@ index a85b3f0d3da3ea..506753a0ea2834 100644
  env path=''
  
 diff --git a/src/cmd/go/testdata/script/test_goroot_PATH.txt b/src/cmd/go/testdata/script/test_goroot_PATH.txt
-index aaf99c7d0b74a4..b3eb0bee7c924d 100644
+index aaf99c7d0b74a4e7d1d54971e49249d16ff4f848..b3eb0bee7c924dc418db09a6152d84313c665711 100644
 --- a/src/cmd/go/testdata/script/test_goroot_PATH.txt
 +++ b/src/cmd/go/testdata/script/test_goroot_PATH.txt
 @@ -4,6 +4,7 @@
@@ -826,7 +822,7 @@ index aaf99c7d0b74a4..b3eb0bee7c924d 100644
  [GOOS:plan9] env path=
  go test .
 diff --git a/src/cmd/internal/fuzztest/testdata/script/README b/src/cmd/internal/fuzztest/testdata/script/README
-index 9ec997a138f0f2..09c4e7955ec162 100644
+index 9ec997a138f0f27be42882b819a1531f63600394..09c4e7955ec162ab5092619880b50dbc1b43bba6 100644
 --- a/src/cmd/internal/fuzztest/testdata/script/README
 +++ b/src/cmd/internal/fuzztest/testdata/script/README
 @@ -281,6 +281,8 @@ The available conditions are:
@@ -839,10 +835,10 @@ index 9ec997a138f0f2..09c4e7955ec162 100644
  	testing.Verbose()
  
 diff --git a/src/cmd/internal/moddeps/moddeps_test.go b/src/cmd/internal/moddeps/moddeps_test.go
-index 0467b0ebbf000c..cc64435d5f7b01 100644
+index 954114f14d77d5f32582c4aa61d99b5d3865f45e..526db2c7ac8b3e94076e0cb2487ee222d16448d7 100644
 --- a/src/cmd/internal/moddeps/moddeps_test.go
 +++ b/src/cmd/internal/moddeps/moddeps_test.go
-@@ -378,6 +378,9 @@ func TestDependencyVersionsConsistent(t *testing.T) {
+@@ -379,6 +379,9 @@ func TestDependencyVersionsConsistent(t *testing.T) {
  			if len(parts) < 3 || parts[0] != "#" {
  				continue
  			}
@@ -853,7 +849,7 @@ index 0467b0ebbf000c..cc64435d5f7b01 100644
  			// This line is of the form "# module version [=> replacement [version]]".
  			var r requirement
 diff --git a/src/cmd/internal/script/scripttest/conditions.go b/src/cmd/internal/script/scripttest/conditions.go
-index 6702e9279b106b..09b92a3ed98df1 100644
+index 6702e9279b106b5fb99d6b2e7361799aff806aef..09b92a3ed98df1dbf64a4c019e76e144d1629241 100644
 --- a/src/cmd/internal/script/scripttest/conditions.go
 +++ b/src/cmd/internal/script/scripttest/conditions.go
 @@ -9,6 +9,7 @@ import (
@@ -891,18 +887,18 @@ index 6702e9279b106b..09b92a3ed98df1 100644
  	if err != nil {
  		return false, err
 diff --git a/src/cmd/internal/testdir/testdir_test.go b/src/cmd/internal/testdir/testdir_test.go
-index b0796dfd2b3d89..30606ea53f931f 100644
+index 32f1bd8cd7afb16bb4c2508efcc18fb22489bf18..43edcc427de3df8e65b520a074f43b6b77d99a54 100644
 --- a/src/cmd/internal/testdir/testdir_test.go
 +++ b/src/cmd/internal/testdir/testdir_test.go
-@@ -14,6 +14,7 @@ import (
+@@ -22,6 +22,7 @@ import (
+ 	"fmt"
  	"go/build"
  	"go/build/constraint"
- 	"hash/fnv"
 +	"internal/systemcrypto"
  	"internal/testenv"
  	"io"
  	"io/fs"
-@@ -122,6 +123,11 @@ func Test(t *testing.T) {
+@@ -137,6 +138,11 @@ func Test(t *testing.T) {
  	goDebug = env.GODEBUG
  	tmpDir = t.TempDir()
  
@@ -914,29 +910,11 @@ index b0796dfd2b3d89..30606ea53f931f 100644
  	common := testCommon{
  		gorootTestDir: filepath.Join(testenv.GOROOT(t), "test"),
  		runoutputGate: make(chan bool, *runoutputLimit),
-diff --git a/src/cmd/link/internal/ld/config.go b/src/cmd/link/internal/ld/config.go
-index acbebf28598a9c..6ef32735ddfd57 100644
---- a/src/cmd/link/internal/ld/config.go
-+++ b/src/cmd/link/internal/ld/config.go
-@@ -34,6 +34,13 @@ func (mode *BuildMode) Set(s string) error {
- 		return fmt.Errorf("invalid buildmode: %q", s)
- 	case "exe":
- 		switch buildcfg.GOOS + "/" + buildcfg.GOARCH {
-+		case "darwin/amd64":
-+			// We can't link against the static object file when using no_pie
-+			if platform.SystemCryptoSupported(buildcfg.GOOS, buildcfg.GOARCH) && !buildcfg.SystemCryptoDisabled {
-+				*mode = BuildModePIE
-+			} else {
-+				*mode = BuildModeExe
-+			}
- 		case "darwin/arm64", "windows/arm64": // On these platforms, everything is PIE
- 			*mode = BuildModePIE
- 		default:
 diff --git a/src/cmd/link/internal/ld/lib.go b/src/cmd/link/internal/ld/lib.go
-index 3f9b2a3366d86c..4af948ece8575e 100644
+index ed941cd0a481d9c7d19f1103bdc1a954272b4024..20e4aff99c53d4ed038b68ebf446808ff022a469 100644
 --- a/src/cmd/link/internal/ld/lib.go
 +++ b/src/cmd/link/internal/ld/lib.go
-@@ -1193,6 +1193,12 @@ var hostobj []Hostobj
+@@ -1196,6 +1196,12 @@ var hostobj []Hostobj
  // These packages can use internal linking mode.
  // Others trigger external mode.
  var internalpkg = []string{
@@ -950,10 +928,10 @@ index 3f9b2a3366d86c..4af948ece8575e 100644
  	"crypto/internal/boring/syso",
  	"crypto/x509",
 diff --git a/src/cmd/link/link_test.go b/src/cmd/link/link_test.go
-index 400090355ee696..a6fdb48dc73294 100644
+index 9ab8e1e4d4a8b175d4d8c2a5e4dad4e513fd895b..a24da50d62f8c9cb22f5f8272a51260b72f24f4b 100644
 --- a/src/cmd/link/link_test.go
 +++ b/src/cmd/link/link_test.go
-@@ -15,6 +15,7 @@ import (
+@@ -16,6 +16,7 @@ import (
  	"internal/abi"
  	"internal/buildcfg"
  	"internal/platform"
@@ -961,7 +939,7 @@ index 400090355ee696..a6fdb48dc73294 100644
  	"internal/testenv"
  	"internal/xcoff"
  	"os"
-@@ -374,6 +375,9 @@ func TestBuildForTvOS(t *testing.T) {
+@@ -375,6 +376,9 @@ func TestBuildForTvOS(t *testing.T) {
  	if runtime.GOOS != "darwin" {
  		t.Skip("skipping on non-darwin platform")
  	}
@@ -971,7 +949,7 @@ index 400090355ee696..a6fdb48dc73294 100644
  	if testing.Short() && testenv.Builder() == "" {
  		t.Skip("skipping in -short mode with $GO_BUILDER_NAME empty")
  	}
-@@ -604,6 +608,10 @@ func TestIssue34788Android386TLSSequence(t *testing.T) {
+@@ -605,6 +609,10 @@ func TestIssue34788Android386TLSSequence(t *testing.T) {
  		t.Skip("skipping on non-{linux,darwin}/amd64 platform")
  	}
  
@@ -983,7 +961,7 @@ index 400090355ee696..a6fdb48dc73294 100644
  
  	tmpdir := t.TempDir()
 diff --git a/src/cmd/link/testdata/script/README b/src/cmd/link/testdata/script/README
-index 9ec997a138f0f2..09c4e7955ec162 100644
+index 9ec997a138f0f27be42882b819a1531f63600394..09c4e7955ec162ab5092619880b50dbc1b43bba6 100644
 --- a/src/cmd/link/testdata/script/README
 +++ b/src/cmd/link/testdata/script/README
 @@ -281,6 +281,8 @@ The available conditions are:
@@ -996,7 +974,7 @@ index 9ec997a138f0f2..09c4e7955ec162 100644
  	testing.Verbose()
  
 diff --git a/src/cmd/nm/testdata/script/README b/src/cmd/nm/testdata/script/README
-index 9ec997a138f0f2..09c4e7955ec162 100644
+index 9ec997a138f0f27be42882b819a1531f63600394..09c4e7955ec162ab5092619880b50dbc1b43bba6 100644
 --- a/src/cmd/nm/testdata/script/README
 +++ b/src/cmd/nm/testdata/script/README
 @@ -281,6 +281,8 @@ The available conditions are:
@@ -1009,22 +987,44 @@ index 9ec997a138f0f2..09c4e7955ec162 100644
  	testing.Verbose()
  
 diff --git a/src/crypto/aes/aes.go b/src/crypto/aes/aes.go
-index 22ea8819ed239a..f308b72daa15a9 100644
+index c443e703679fc82b87e6e81873c59fa34611fe46..e61b2e4a587195d0ab4f28d4f82186916ace042c 100644
 --- a/src/crypto/aes/aes.go
 +++ b/src/crypto/aes/aes.go
-@@ -16,8 +16,9 @@ package aes
- import (
- 	"crypto/cipher"
- 	"crypto/internal/boring"
--	"crypto/internal/fips140/aes"
+@@ -21,6 +21,8 @@ import (
+ 	"internal/runtime/sys"
  	"strconv"
+ 	_ "unsafe"
 +
-+	"github.com/microsoft/go/cryptobackend/aes"
++	backendaes "github.com/microsoft/go/cryptobackend/aes"
  )
  
  // The AES block size in bytes.
+@@ -47,18 +49,19 @@ func NewCipher(key []byte) (cipher.Block, error) {
+ 	if boring.Enabled {
+ 		return boring.NewAESCipher(key)
+ 	}
+-	var block *aes.Block
++	var block cipher.Block
+ 	var err error
+ 	subtle.WithDataIndependentTiming(func() {
+-		block, err = aes.New(key)
++		block, err = backendaes.New(key)
+ 	})
+ 	if err != nil {
+ 		return nil, err
+ 	}
+-	if !sys.DITSupported {
++	b, ok := block.(*aes.Block)
++	if !sys.DITSupported || !ok {
+ 		return block, nil
+ 	}
+-	return aesBlockWrapper{block}, nil
++	return aesBlockWrapper{b}, nil
+ }
+ 
+ type aesBlockWrapper struct {
 diff --git a/src/crypto/aes/aes_test.go b/src/crypto/aes/aes_test.go
-index cfe75f4057a96b..c7938ea24ee543 100644
+index cfe75f4057a96bf49f7748d556b99c6bdad116c6..c7938ea24ee54341af5ea6fdb5c57fe7beab5d67 100644
 --- a/src/crypto/aes/aes_test.go
 +++ b/src/crypto/aes/aes_test.go
 @@ -5,9 +5,9 @@
@@ -1039,21 +1039,21 @@ index cfe75f4057a96b..c7938ea24ee543 100644
  )
  
 diff --git a/src/crypto/cipher/cbc.go b/src/crypto/cipher/cbc.go
-index 87bafee08ade4f..f5faf803bd03c6 100644
+index dddaae3d362a0c872a4c4477d64a877b5ac929cf..f0b35560e0b71c8522590d73c7cc4bdca0e852ed 100644
 --- a/src/crypto/cipher/cbc.go
 +++ b/src/crypto/cipher/cbc.go
-@@ -17,6 +17,8 @@ import (
- 	"crypto/internal/fips140/alias"
- 	"crypto/internal/fips140only"
+@@ -19,6 +19,8 @@ import (
  	"crypto/subtle"
+ 	"internal/runtime/sys"
+ 	_ "unsafe"
 +
 +	backendcipher "github.com/microsoft/go/cryptobackend/cipher"
  )
  
  type cbc struct {
-@@ -54,6 +56,9 @@ func NewCBCEncrypter(b Block, iv []byte) BlockMode {
- 	if b, ok := b.(*aes.Block); ok {
- 		return aes.NewCBCEncrypter(b, [16]byte(iv))
+@@ -109,6 +111,9 @@ func NewCBCEncrypter(b Block, iv []byte) BlockMode {
+ 		}
+ 		return aesCBCEncrypterWrapper{c}
  	}
 +	if cbc, ok := backendcipher.NewFIPSCBCEncrypter[BlockMode](b, iv); ok {
 +		return cbc
@@ -1061,9 +1061,9 @@ index 87bafee08ade4f..f5faf803bd03c6 100644
  	if fips140only.Enforced() {
  		panic("crypto/cipher: use of CBC with non-AES ciphers is not allowed in FIPS 140-only mode")
  	}
-@@ -133,6 +138,9 @@ func NewCBCDecrypter(b Block, iv []byte) BlockMode {
- 	if b, ok := b.(*aes.Block); ok {
- 		return aes.NewCBCDecrypter(b, [16]byte(iv))
+@@ -192,6 +197,9 @@ func NewCBCDecrypter(b Block, iv []byte) BlockMode {
+ 		}
+ 		return aesCBCDecrypterWrapper{c}
  	}
 +	if cbc, ok := backendcipher.NewFIPSCBCDecrypter[BlockMode](b, iv); ok {
 +		return cbc
@@ -1072,7 +1072,7 @@ index 87bafee08ade4f..f5faf803bd03c6 100644
  		panic("crypto/cipher: use of CBC with non-AES ciphers is not allowed in FIPS 140-only mode")
  	}
 diff --git a/src/crypto/cipher/ctr.go b/src/crypto/cipher/ctr.go
-index 8e63ed7e668a4c..a3b6f1d69a55c1 100644
+index 68d693cb640e9463c50cb29b7df7686601b6e68e..78aad133713976fd97be6a247c1298f5a750f5c7 100644
 --- a/src/crypto/cipher/ctr.go
 +++ b/src/crypto/cipher/ctr.go
 @@ -18,6 +18,8 @@ import (
@@ -1085,7 +1085,7 @@ index 8e63ed7e668a4c..a3b6f1d69a55c1 100644
  
  type ctr struct {
 @@ -42,6 +44,9 @@ func NewCTR(block Block, iv []byte) Stream {
- 	if block, ok := block.(*aes.Block); ok {
+ 	if block, ok := unwrapAESBlock(block); ok {
  		return aesCtrWrapper{aes.NewCTR(block, iv)}
  	}
 +	if ctr, ok := backendcipher.NewFIPSCTR[Stream](block, iv); ok {
@@ -1095,7 +1095,7 @@ index 8e63ed7e668a4c..a3b6f1d69a55c1 100644
  		panic("crypto/cipher: use of CTR with non-AES ciphers is not allowed in FIPS 140-only mode")
  	}
 diff --git a/src/crypto/cipher/ctr_aes_test.go b/src/crypto/cipher/ctr_aes_test.go
-index b6620d182fefc7..10c754c134076b 100644
+index 2dea4fad38097eee3d98d7cd7d881840e2260d9f..86c159cfe6c7db25c57f101df2ffe7b8d855eb49 100644
 --- a/src/crypto/cipher/ctr_aes_test.go
 +++ b/src/crypto/cipher/ctr_aes_test.go
 @@ -14,12 +14,12 @@ import (
@@ -1113,23 +1113,15 @@ index b6620d182fefc7..10c754c134076b 100644
  	"sort"
  	"strings"
 diff --git a/src/crypto/cipher/gcm.go b/src/crypto/cipher/gcm.go
-index f2cf6248dc8c9b..445dc9325ac2fd 100644
+index 997fd1665a4b97a51fdb11a11e0d3b324a98191d..31489f66a1aaff1c62fe696bc4b06de09520bfe5 100644
 --- a/src/crypto/cipher/gcm.go
 +++ b/src/crypto/cipher/gcm.go
-@@ -12,6 +12,8 @@ import (
- 	"crypto/subtle"
- 	"errors"
- 	"internal/byteorder"
-+
-+	backendcipher "github.com/microsoft/go/cryptobackend/cipher"
- )
- 
- const (
-@@ -89,6 +91,14 @@ func newGCM(cipher Block, nonceSize, tagSize int) (AEAD, error) {
+@@ -121,6 +121,15 @@ func (w aesGCMWrapper) Open(dst, nonce, ciphertext, additionalData []byte) ([]by
  func NewGCMWithRandomNonce(cipher Block) (AEAD, error) {
- 	c, ok := cipher.(*aes.Block)
+ 	c, ok := unwrapAESBlock(cipher)
  	if !ok {
-+		if g, ok, err := backendcipher.NewGCM[AEAD](cipher, gcmStandardNonceSize, gcmTagSize); ok {
++		if cipher, ok := cipher.(gcmAble); ok {
++			g, err := cipher.NewGCM(gcmStandardNonceSize, gcmTagSize)
 +			if err != nil {
 +				return nil, err
 +			}
@@ -1139,81 +1131,61 @@ index f2cf6248dc8c9b..445dc9325ac2fd 100644
 +		}
  		return nil, errors.New("cipher: NewGCMWithRandomNonce requires aes.Block")
  	}
- 	g, err := gcm.New(c, gcmStandardNonceSize, gcmTagSize)
-@@ -99,7 +109,15 @@ func NewGCMWithRandomNonce(cipher Block) (AEAD, error) {
+ 	var g *gcm.GCM
+@@ -135,7 +144,11 @@ func NewGCMWithRandomNonce(cipher Block) (AEAD, error) {
  }
  
  type gcmWithRandomNonce struct {
--	*gcm.GCM
-+	aead AEAD
+-	g *gcm.GCM
++	g AEAD
 +}
 +
 +type randomNonceSealer interface {
 +	SealWithRandomNonce(out, nonce, plaintext, additionalData []byte)
-+}
-+
-+type aeadWrapper struct {
-+	AEAD
  }
  
  func (g gcmWithRandomNonce) NonceSize() int {
-@@ -153,7 +171,14 @@ func (g gcmWithRandomNonce) Seal(dst, nonce, plaintext, additionalData []byte) [
+@@ -189,7 +202,11 @@ func (g gcmWithRandomNonce) Seal(dst, nonce, plaintext, additionalData []byte) [
  		plaintext = ciphertext[:len(plaintext)]
  	}
  
--	gcm.SealWithRandomNonce(g.GCM, nonce, ciphertext, plaintext, additionalData)
-+	switch g := g.aead.(type) {
-+	case *gcm.GCM:
-+		gcm.SealWithRandomNonce(g, nonce, ciphertext, plaintext, additionalData)
-+	case randomNonceSealer:
-+		g.SealWithRandomNonce(ciphertext, nonce, plaintext, additionalData)
-+	default:
-+		panic("cipher: NewGCMWithRandomNonce requires aes.Block")
+-	subtle.WithDataIndependentTiming(func() { gcm.SealWithRandomNonce(g.g, nonce, ciphertext, plaintext, additionalData) })
++	if fips, ok := g.g.(*gcm.GCM); ok {
++		subtle.WithDataIndependentTiming(func() { gcm.SealWithRandomNonce(fips, nonce, ciphertext, plaintext, additionalData) })
++	} else {
++		g.g.(randomNonceSealer).SealWithRandomNonce(ciphertext, nonce, plaintext, additionalData)
 +	}
  	return ret
  }
  
-@@ -186,20 +211,13 @@ func (g gcmWithRandomNonce) Open(dst, nonce, ciphertext, additionalData []byte)
- 		ciphertext = ciphertext[gcmStandardNonceSize:]
- 	}
- 
--	_, err := g.GCM.Open(out[:0], nonce, ciphertext, additionalData)
-+	_, err := g.aead.Open(out[:0], nonce, ciphertext, additionalData)
- 	if err != nil {
- 		return nil, err
- 	}
- 	return ret, nil
+@@ -231,8 +248,7 @@ func (g gcmWithRandomNonce) Open(dst, nonce, ciphertext, additionalData []byte)
  }
  
--// gcmAble is an interface implemented by ciphers that have a specific optimized
+ // gcmAble is an interface implemented by ciphers that have a specific optimized
 -// implementation of GCM. crypto/aes doesn't use this anymore, and we'd like to
 -// eventually remove it.
--type gcmAble interface {
--	NewGCM(nonceSize, tagSize int) (AEAD, error)
--}
--
- func newGCMFallback(cipher Block, nonceSize, tagSize int) (AEAD, error) {
- 	if tagSize < gcmMinimumTagSize || tagSize > gcmBlockSize {
- 		return nil, errors.New("cipher: incorrect tag size given to GCM")
-@@ -207,8 +225,14 @@ func newGCMFallback(cipher Block, nonceSize, tagSize int) (AEAD, error) {
- 	if nonceSize <= 0 {
++// implementation of GCM, including the native AES backends.
+ type gcmAble interface {
+ 	NewGCM(nonceSize, tagSize int) (AEAD, error)
+ }
+@@ -245,7 +261,14 @@ func newGCMFallback(cipher Block, nonceSize, tagSize int) (AEAD, error) {
  		return nil, errors.New("cipher: the nonce can't have zero length")
  	}
--	if cipher, ok := cipher.(gcmAble); ok {
+ 	if cipher, ok := cipher.(gcmAble); ok {
 -		return cipher.NewGCM(nonceSize, tagSize)
-+	if g, ok, err := backendcipher.NewGCM[AEAD](cipher, nonceSize, tagSize); ok {
++		g, err := cipher.NewGCM(nonceSize, tagSize)
 +		if err != nil {
 +			return nil, err
 +		}
 +		if _, ok := g.(randomNonceSealer); ok {
-+			return aeadWrapper{g}, nil
++			return struct{ AEAD }{g}, nil
 +		}
 +		return g, nil
  	}
  	if cipher.BlockSize() != gcmBlockSize {
  		return nil, errors.New("cipher: NewGCM requires 128-bit block cipher")
 diff --git a/src/crypto/des/cipher.go b/src/crypto/des/cipher.go
-index 81ba766b2527d2..d21ad608496457 100644
+index 81ba766b2527d21c645517b9e541901acfe6bade..d21ad6084964570bf8633d6d985fde40299486be 100644
 --- a/src/crypto/des/cipher.go
 +++ b/src/crypto/des/cipher.go
 @@ -11,6 +11,9 @@ import (
@@ -1247,7 +1219,7 @@ index 81ba766b2527d2..d21ad608496457 100644
  	c := new(tripleDESCipher)
  	c.cipher1.generateSubkeys(key[:8])
 diff --git a/src/crypto/dsa/dsa.go b/src/crypto/dsa/dsa.go
-index 6724f861b7f2f0..0d2503657e099a 100644
+index 6724f861b7f2f027a2a0481e6627cf3f269cb434..0d2503657e099ab078443e8112786b9932dd5153 100644
 --- a/src/crypto/dsa/dsa.go
 +++ b/src/crypto/dsa/dsa.go
 @@ -20,8 +20,14 @@ import (
@@ -1329,7 +1301,7 @@ index 6724f861b7f2f0..0d2503657e099a 100644
  	if w == nil {
  		return false
 diff --git a/src/crypto/dsa/dsa_test.go b/src/crypto/dsa/dsa_test.go
-index ad85eac0a7f0b1..a4cc9c067e3f2c 100644
+index ad85eac0a7f0b1182bc5c0077c091523464e34fa..a4cc9c067e3f2ca5f487543e486d495bb154d14e 100644
 --- a/src/crypto/dsa/dsa_test.go
 +++ b/src/crypto/dsa/dsa_test.go
 @@ -5,8 +5,11 @@
@@ -1357,7 +1329,7 @@ index ad85eac0a7f0b1..a4cc9c067e3f2c 100644
  		PublicKey: PublicKey{
  			Parameters: Parameters{
 diff --git a/src/crypto/ecdh/ecdh.go b/src/crypto/ecdh/ecdh.go
-index 3f85a2833697a9..28559f84eb3cf5 100644
+index 3f85a2833697a9fb0b5b9d2de21a5240cd3e8452..28559f84eb3cf5e9757ae1bac7c78d7486cd96f0 100644
 --- a/src/crypto/ecdh/ecdh.go
 +++ b/src/crypto/ecdh/ecdh.go
 @@ -9,10 +9,11 @@ package ecdh
@@ -1374,16 +1346,17 @@ index 3f85a2833697a9..28559f84eb3cf5 100644
  
  type Curve interface {
 diff --git a/src/crypto/ecdh/nist.go b/src/crypto/ecdh/nist.go
-index 13865ea7012989..8b5d3ba1b97495 100644
+index 596591019b32b7e73147d940898c8b0084c0fbd4..1bd7c7c78e5ceebf7e3438962003b1fe64456405 100644
 --- a/src/crypto/ecdh/nist.go
 +++ b/src/crypto/ecdh/nist.go
-@@ -7,11 +7,12 @@ package ecdh
+@@ -7,12 +7,13 @@ package ecdh
  import (
  	"bytes"
  	"crypto/internal/boring"
 -	"crypto/internal/fips140/ecdh"
  	"crypto/internal/fips140only"
  	"crypto/internal/rand"
+ 	"crypto/subtle"
  	"errors"
  	"io"
 +
@@ -1392,10 +1365,10 @@ index 13865ea7012989..8b5d3ba1b97495 100644
  
  type nistCurve struct {
 diff --git a/src/crypto/ecdh/x25519.go b/src/crypto/ecdh/x25519.go
-index 80ed77f6fd7ddc..74b64670f983d6 100644
+index 7a3fde50dbeb870c792e3432e6fcb9f73a86fe4b..81e19a8a087700b88e8626dada9362b9f146127f 100644
 --- a/src/crypto/ecdh/x25519.go
 +++ b/src/crypto/ecdh/x25519.go
-@@ -5,13 +5,14 @@
+@@ -5,7 +5,6 @@
  package ecdh
  
  import (
@@ -1403,7 +1376,8 @@ index 80ed77f6fd7ddc..74b64670f983d6 100644
  	"crypto/internal/fips140/edwards25519"
  	"crypto/internal/fips140/edwards25519/field"
  	"crypto/internal/fips140only"
- 	"crypto/internal/rand"
+@@ -13,6 +12,8 @@ import (
+ 	"crypto/subtle"
  	"errors"
  	"io"
 +
@@ -1411,22 +1385,24 @@ index 80ed77f6fd7ddc..74b64670f983d6 100644
  )
  
  var (
-@@ -40,11 +41,11 @@ func (c *x25519Curve) GenerateKey(r io.Reader) (*PrivateKey, error) {
+@@ -41,11 +42,11 @@ func (c *x25519Curve) GenerateKey(r io.Reader) (*PrivateKey, error) {
  		return nil, errors.New("crypto/ecdh: use of X25519 is not allowed in FIPS 140-only mode")
  	}
  	r = rand.CustomReader(r)
 -	key := make([]byte, x25519PrivateKeySize)
 -	if _, err := io.ReadFull(r, key); err != nil {
-+	key, err := ecdh.GenerateKeyX25519(r, x25519ScalarBaseMult)
-+	if err != nil {
- 		return nil, err
- 	}
+-		return nil, err
+-	}
 -	return c.NewPrivateKey(key)
-+	return c.newPrivateKey(key), nil
++	// Native operations need DIT even when they don't call the Go scalar multipliers.
++	var key *ecdh.PrivateKey
++	var err error
++	subtle.WithDataIndependentTiming(func() { key, err = ecdh.GenerateKeyX25519(r, x25519ScalarBaseMult) })
++	return c.newPrivateKey(key, err)
  }
  
  func (c *x25519Curve) NewPrivateKey(key []byte) (*PrivateKey, error) {
-@@ -54,16 +55,20 @@ func (c *x25519Curve) NewPrivateKey(key []byte) (*PrivateKey, error) {
+@@ -55,15 +56,21 @@ func (c *x25519Curve) NewPrivateKey(key []byte) (*PrivateKey, error) {
  	if len(key) != x25519PrivateKeySize {
  		return nil, errors.New("crypto/ecdh: invalid private key size")
  	}
@@ -1435,27 +1411,27 @@ index 80ed77f6fd7ddc..74b64670f983d6 100644
 -	// We don't check for the all-zero public key here because the scalar is
 -	// never zero because of clamping, and the basepoint is not the identity in
 -	// the prime-order subgroup(s).
-+	k, err := ecdh.NewPrivateKeyX25519(key, x25519ScalarBaseMult)
++	var k *ecdh.PrivateKey
++	var err error
++	subtle.WithDataIndependentTiming(func() { k, err = ecdh.NewPrivateKeyX25519(key, x25519ScalarBaseMult) })
++	return c.newPrivateKey(k, err)
++}
++
++func (c *x25519Curve) newPrivateKey(key *ecdh.PrivateKey, err error) (*PrivateKey, error) {
 +	if err != nil {
 +		return nil, err
 +	}
-+	return c.newPrivateKey(k), nil
-+}
-+
-+func (c *x25519Curve) newPrivateKey(key *ecdh.PrivateKey) *PrivateKey {
  	return &PrivateKey{
  		curve:      c,
 -		privateKey: bytes.Clone(key),
 -		publicKey:  &PublicKey{curve: c, publicKey: publicKey},
--	}, nil
 +		privateKey: key.Bytes(),
 +		publicKey:  &PublicKey{curve: c, publicKey: key.PublicKey().Bytes(), fips: key.PublicKey()},
 +		fips:       key,
-+	}
+ 	}, nil
  }
  
- func (c *x25519Curve) NewPublicKey(key []byte) (*PublicKey, error) {
-@@ -73,19 +78,19 @@ func (c *x25519Curve) NewPublicKey(key []byte) (*PublicKey, error) {
+@@ -74,19 +81,20 @@ func (c *x25519Curve) NewPublicKey(key []byte) (*PublicKey, error) {
  	if len(key) != x25519PublicKeySize {
  		return nil, errors.New("crypto/ecdh: invalid public key")
  	}
@@ -1471,22 +1447,24 @@ index 80ed77f6fd7ddc..74b64670f983d6 100644
  	}, nil
  }
  
- func (c *x25519Curve) ecdh(local *PrivateKey, remote *PublicKey) ([]byte, error) {
+-func (c *x25519Curve) ecdh(local *PrivateKey, remote *PublicKey) ([]byte, error) {
 -	out := make([]byte, x25519SharedSecretSize)
 -	x25519ScalarMult(out, local.privateKey, remote.publicKey)
 -	if isZero(out) {
 -		return nil, errors.New("crypto/ecdh: bad X25519 remote ECDH input: low order point")
 -	}
 -	return out, nil
-+	return ecdh.ECDHX25519(local.fips, remote.fips, x25519ScalarMult)
++func (c *x25519Curve) ecdh(local *PrivateKey, remote *PublicKey) (sharedSecret []byte, err error) {
++	subtle.WithDataIndependentTiming(func() { sharedSecret, err = ecdh.ECDHX25519(local.fips, remote.fips, x25519ScalarMult) })
++	return
  }
  
  func x25519ScalarBaseMult(dst, scalar []byte) {
 diff --git a/src/crypto/ecdsa/ecdsa.go b/src/crypto/ecdsa/ecdsa.go
-index 3bd4a5e7b4adaa..b0513d91daf33d 100644
+index bdb7cd772c46a97e88fffff436902f2f2563df4d..487f01c15ad571c6b26d0a5f3b9e263061c452c2 100644
 --- a/src/crypto/ecdsa/ecdsa.go
 +++ b/src/crypto/ecdsa/ecdsa.go
-@@ -22,7 +22,6 @@ import (
+@@ -23,7 +23,6 @@ import (
  	"crypto/elliptic"
  	"crypto/internal/boring"
  	"crypto/internal/boring/bbig"
@@ -1494,7 +1472,7 @@ index 3bd4a5e7b4adaa..b0513d91daf33d 100644
  	"crypto/internal/fips140/nistec"
  	"crypto/internal/fips140cache"
  	"crypto/internal/fips140hash"
-@@ -34,6 +33,8 @@ import (
+@@ -35,6 +34,8 @@ import (
  	"io"
  	"math/big"
  
@@ -1503,32 +1481,16 @@ index 3bd4a5e7b4adaa..b0513d91daf33d 100644
  	"golang.org/x/crypto/cryptobyte"
  	"golang.org/x/crypto/cryptobyte/asn1"
  )
-@@ -157,11 +158,12 @@ func (pub *PublicKey) Bytes() ([]byte, error) {
- }
- 
- func publicKeyBytes[P ecdsa.Point[P]](c *ecdsa.Curve[P], pub *PublicKey) ([]byte, error) {
--	k, err := publicKeyToFIPS(c, pub)
-+	_, err := publicKeyToFIPS(c, pub)
+@@ -162,7 +163,7 @@ func publicKeyBytes[P ecdsa.Point[P]](c *ecdsa.Curve[P], pub *PublicKey) ([]byte
  	if err != nil {
  		return nil, err
  	}
 -	return k.Bytes(), nil
-+	// Encode separately so callers cannot modify the cached key's encoding.
-+	return pointFromAffine(pub.Curve, pub.X, pub.Y)
++	return bytes.Clone(k.Bytes()), nil
  }
  
  // PrivateKey represents an ECDSA private key.
-@@ -302,7 +304,8 @@ func privateKeyBytes[P ecdsa.Point[P]](c *ecdsa.Curve[P], priv *PrivateKey) ([]b
- 	if err != nil {
- 		return nil, err
- 	}
--	return k.Bytes(), nil
-+	// Encode separately so callers cannot modify the cached key's encoding.
-+	return priv.D.FillBytes(make([]byte, len(k.Bytes()))), nil
- }
- 
- // Sign signs a hash (which should be the result of hashing a larger message
-@@ -578,12 +581,18 @@ func privateKeyFromFIPS(curve elliptic.Curve, priv *ecdsa.PrivateKey) (*PrivateK
+@@ -598,12 +599,18 @@ func privateKeyFromFIPS(curve elliptic.Curve, priv *ecdsa.PrivateKey) (*PrivateK
  	return &PrivateKey{PublicKey: *pub, D: new(big.Int).SetBytes(priv.Bytes())}, nil
  }
  
@@ -1549,7 +1511,7 @@ index 3bd4a5e7b4adaa..b0513d91daf33d 100644
  
  var privateKeyCache fips140cache.Cache[PrivateKey, ecdsa.PrivateKey]
 diff --git a/src/crypto/ed25519/ed25519.go b/src/crypto/ed25519/ed25519.go
-index ed599ad2908dfb..f831109d187d8e 100644
+index d178f019428569fca56375a83d026da251f62ce9..6ccd90e0d41ca20268ad7958402760a018e5c4dc 100644
 --- a/src/crypto/ed25519/ed25519.go
 +++ b/src/crypto/ed25519/ed25519.go
 @@ -17,7 +17,6 @@ package ed25519
@@ -1569,37 +1531,37 @@ index ed599ad2908dfb..f831109d187d8e 100644
  )
  
  const (
-@@ -98,7 +99,7 @@ func (priv PrivateKey) Sign(rand io.Reader, message []byte, opts crypto.SignerOp
- 	k, err := privateKeyCache.Get(&priv[0], func() (*ed25519.PrivateKey, error) {
- 		return ed25519.NewPrivateKey(priv)
+@@ -105,7 +106,7 @@ func (priv PrivateKey) Sign(rand io.Reader, message []byte, opts crypto.SignerOp
+ 		})
+ 		return pk, err
  	}, func(k *ed25519.PrivateKey) bool {
 -		return subtle.ConstantTimeCompare(priv, k.Bytes()) == 1
 +		return subtle.ConstantTimeCompare(priv, ed25519.PrivateKeyBytes(k)) == 1
  	})
  	if err != nil {
  		return nil, err
-@@ -117,7 +118,7 @@ func (priv PrivateKey) Sign(rand io.Reader, message []byte, opts crypto.SignerOp
+@@ -126,7 +127,7 @@ func (priv PrivateKey) Sign(rand io.Reader, message []byte, opts crypto.SignerOp
+ 			}
+ 			signature, err = ed25519.SignCtx(k, message, context)
+ 		case hash == crypto.Hash(0): // Ed25519
+-			signature, err = ed25519.Sign(k, message), nil
++			signature = ed25519.SignDeterministic(k, message)
+ 		default:
+ 			err = errors.New("ed25519: expected opts.HashFunc() zero (unhashed message, for standard Ed25519) or SHA-512 (for Ed25519ph)")
  		}
- 		return ed25519.SignCtx(k, message, context)
- 	case hash == crypto.Hash(0): // Ed25519
--		return ed25519.Sign(k, message), nil
-+		return ed25519.SignDeterministic(k, message), nil
- 	default:
- 		return nil, errors.New("ed25519: expected opts.HashFunc() zero (unhashed message, for standard Ed25519) or SHA-512 (for Ed25519ph)")
- 	}
-@@ -197,8 +198,7 @@ func NewKeyFromSeed(seed []byte) PrivateKey {
- func newKeyFromSeed(privateKey, seed []byte) {
- 	k, err := ed25519.NewPrivateKeyFromSeed(seed)
+@@ -230,8 +231,7 @@ func newKeyFromSeed(privateKey, seed []byte) {
+ 		copy(privateKey, k.Bytes())
+ 	})
  	if err != nil {
 -		// NewPrivateKeyFromSeed only returns an error if the seed length is incorrect.
 -		panic("ed25519: bad seed length: " + strconv.Itoa(len(seed)))
 +		panic(err)
  	}
- 	copy(privateKey, k.Bytes())
  }
-@@ -217,7 +217,7 @@ func sign(signature []byte, privateKey PrivateKey, message []byte) {
- 	k, err := privateKeyCache.Get(&privateKey[0], func() (*ed25519.PrivateKey, error) {
- 		return ed25519.NewPrivateKey(privateKey)
+ 
+@@ -256,7 +256,7 @@ func sign(signature []byte, privateKey PrivateKey, message []byte) {
+ 		})
+ 		return pk, err
  	}, func(k *ed25519.PrivateKey) bool {
 -		return subtle.ConstantTimeCompare(privateKey, k.Bytes()) == 1
 +		return subtle.ConstantTimeCompare(privateKey, ed25519.PrivateKeyBytes(k)) == 1
@@ -1607,13 +1569,13 @@ index ed599ad2908dfb..f831109d187d8e 100644
  	if err != nil {
  		panic("ed25519: bad private key: " + err.Error())
 diff --git a/src/crypto/ed25519/ed25519_test.go b/src/crypto/ed25519/ed25519_test.go
-index c8a23e3246a949..0489b241c1936a 100644
+index 5fdab0da1cc7d69f400b1748d6ea0a32a0e9d4ee..ee3226b7d05d511515337ecc741e955b9f6a0f1b 100644
 --- a/src/crypto/ed25519/ed25519_test.go
 +++ b/src/crypto/ed25519/ed25519_test.go
-@@ -13,10 +13,15 @@ import (
- 	"crypto/rand"
+@@ -14,10 +14,15 @@ import (
  	"crypto/sha512"
  	"encoding/hex"
+ 	"errors"
 +	"internal/systemcrypto"
  	"log"
  	"os"
@@ -1626,7 +1588,7 @@ index c8a23e3246a949..0489b241c1936a 100644
  )
  
  func Example_ed25519ctx() {
-@@ -316,7 +321,7 @@ func TestGolden(t *testing.T) {
+@@ -343,7 +348,7 @@ func TestGolden(t *testing.T) {
  		copy(priv[32:], pubKey)
  
  		sig2 := Sign(priv[:], msg)
@@ -1635,7 +1597,7 @@ index c8a23e3246a949..0489b241c1936a 100644
  			t.Errorf("different signature result on line %d: %x vs %x", lineNo, sig, sig2)
  		}
  
-@@ -371,6 +376,13 @@ func TestAllocations(t *testing.T) {
+@@ -398,6 +403,13 @@ func TestAllocations(t *testing.T) {
  	cryptotest.SkipTestAllocations(t)
  	seed := make([]byte, SeedSize)
  	priv := NewKeyFromSeed(seed)
@@ -1649,7 +1611,7 @@ index c8a23e3246a949..0489b241c1936a 100644
  	if allocs := testing.AllocsPerRun(100, func() {
  		message := []byte("Hello, world!")
  		pub := priv.Public().(PublicKey)
-@@ -378,8 +390,8 @@ func TestAllocations(t *testing.T) {
+@@ -405,8 +417,8 @@ func TestAllocations(t *testing.T) {
  		if !Verify(pub, message, signature) {
  			t.Fatal("signature didn't verify")
  		}
@@ -1660,30 +1622,8 @@ index c8a23e3246a949..0489b241c1936a 100644
  	}
  }
  
-diff --git a/src/crypto/fips140/enforcement_test.go b/src/crypto/fips140/enforcement_test.go
-index d230c0f4ec1fa1..bd536dd39a0585 100644
---- a/src/crypto/fips140/enforcement_test.go
-+++ b/src/crypto/fips140/enforcement_test.go
-@@ -8,6 +8,7 @@ import (
- 	"crypto/des"
- 	"crypto/fips140"
- 	"crypto/internal/cryptotest"
-+	boring "github.com/microsoft/go/cryptobackend"
- 	"testing"
- )
- 
-@@ -25,6 +26,9 @@ func isAllowed() bool {
- }
- 
- func TestWithoutEnforcement(t *testing.T) {
-+	if boring.Enabled {
-+		t.Skip("GODEBUG=fips140=only not supported")
-+	}
- 	if !fips140.Enforced() {
- 		cryptotest.RerunWithFIPS140Enforced(t)
- 		return
 diff --git a/src/crypto/fips140/fips140.go b/src/crypto/fips140/fips140.go
-index d3f63d3bf18fcb..bc6d8b62ae2103 100644
+index d3f63d3bf18fcbe8f8bb4e6441aba250c0682e2c..bc6d8b62ae2103620a2089c866da29a1286e8c22 100644
 --- a/src/crypto/fips140/fips140.go
 +++ b/src/crypto/fips140/fips140.go
 @@ -13,6 +13,7 @@ package fips140
@@ -1704,16 +1644,17 @@ index d3f63d3bf18fcb..bc6d8b62ae2103 100644
  
  // Version returns the FIPS 140-3 Go Cryptographic Module version (such as
 diff --git a/src/crypto/hkdf/hkdf.go b/src/crypto/hkdf/hkdf.go
-index 88439922a5032e..6de1ec18be98ad 100644
+index 30d6de31366ccc4d3c4ad48a3fedeeecc4cd280e..ca83cba048959402ba53e65da0d85f76b992e66c 100644
 --- a/src/crypto/hkdf/hkdf.go
 +++ b/src/crypto/hkdf/hkdf.go
-@@ -11,11 +11,12 @@
+@@ -11,12 +11,13 @@
  package hkdf
  
  import (
 -	"crypto/internal/fips140/hkdf"
  	"crypto/internal/fips140hash"
  	"crypto/internal/fips140only"
+ 	"crypto/subtle"
  	"errors"
  	"hash"
 +
@@ -1721,35 +1662,44 @@ index 88439922a5032e..6de1ec18be98ad 100644
  )
  
  // Extract generates a pseudorandom key for use with [Expand] from an input
-@@ -29,7 +30,7 @@ func Extract[H hash.Hash](h func() H, secret, salt []byte) ([]byte, error) {
- 	if err := checkFIPS140Only(fh, secret); err != nil {
+@@ -31,8 +32,9 @@ func Extract[H hash.Hash](h func() H, secret, salt []byte) ([]byte, error) {
  		return nil, err
  	}
--	return hkdf.Extract(fh, secret, salt), nil
-+	return hkdf.Extract(fh, secret, salt)
+ 	var res []byte
+-	subtle.WithDataIndependentTiming(func() { res = hkdf.Extract(fh, secret, salt) })
+-	return res, nil
++	var err error
++	subtle.WithDataIndependentTiming(func() { res, err = hkdf.Extract(fh, secret, salt) })
++	return res, err
  }
  
  // Expand derives a key from the given hash, key, and optional context info,
-@@ -50,7 +51,7 @@ func Expand[H hash.Hash](h func() H, pseudorandomKey []byte, info string, keyLen
- 		return nil, errors.New("hkdf: requested key length too large")
+@@ -54,8 +56,9 @@ func Expand[H hash.Hash](h func() H, pseudorandomKey []byte, info string, keyLen
  	}
  
--	return hkdf.Expand(fh, pseudorandomKey, info, keyLength), nil
-+	return hkdf.Expand(fh, pseudorandomKey, info, keyLength)
+ 	var res []byte
+-	subtle.WithDataIndependentTiming(func() { res = hkdf.Expand(fh, pseudorandomKey, info, keyLength) })
+-	return res, nil
++	var err error
++	subtle.WithDataIndependentTiming(func() { res, err = hkdf.Expand(fh, pseudorandomKey, info, keyLength) })
++	return res, err
  }
  
  // Key derives a key from the given hash, secret, salt and context info,
-@@ -67,7 +68,7 @@ func Key[Hash hash.Hash](h func() Hash, secret, salt []byte, info string, keyLen
- 		return nil, errors.New("hkdf: requested key length too large")
+@@ -73,8 +76,9 @@ func Key[Hash hash.Hash](h func() Hash, secret, salt []byte, info string, keyLen
  	}
  
--	return hkdf.Key(fh, secret, salt, info, keyLength), nil
-+	return hkdf.Key(fh, secret, salt, info, keyLength)
+ 	var key []byte
+-	subtle.WithDataIndependentTiming(func() { key = hkdf.Key(fh, secret, salt, info, keyLength) })
+-	return key, nil
++	var err error
++	subtle.WithDataIndependentTiming(func() { key, err = hkdf.Key(fh, secret, salt, info, keyLength) })
++	return key, err
  }
  
  func checkFIPS140Only[Hash hash.Hash](h func() Hash, key []byte) error {
 diff --git a/src/crypto/hkdf/hkdf_test.go b/src/crypto/hkdf/hkdf_test.go
-index 57d90f88e93e75..da5a26c770800b 100644
+index 57d90f88e93e758d15444f41ae78c578fbffacb8..da5a26c770800b4805254827713be8f1598c9a4c 100644
 --- a/src/crypto/hkdf/hkdf_test.go
 +++ b/src/crypto/hkdf/hkdf_test.go
 @@ -6,12 +6,12 @@ package hkdf
@@ -1767,25 +1717,53 @@ index 57d90f88e93e75..da5a26c770800b 100644
  	"testing"
  )
 diff --git a/src/crypto/hmac/hmac.go b/src/crypto/hmac/hmac.go
-index e7976e25193dfe..3cfaac9b600bfa 100644
+index d64ba7824cc246523d6d4ddf4643e8d11f711635..a4c0d2f44d9f35e1328ef8cb1a8aad72a072d01d 100644
 --- a/src/crypto/hmac/hmac.go
 +++ b/src/crypto/hmac/hmac.go
-@@ -23,11 +23,12 @@ package hmac
- 
+@@ -24,12 +24,13 @@ package hmac
  import (
  	"crypto/internal/boring"
+ 	_ "crypto/internal/fips140/check"
 -	"crypto/internal/fips140/hmac"
  	"crypto/internal/fips140hash"
  	"crypto/internal/fips140only"
  	"crypto/subtle"
  	"hash"
+ 	"internal/runtime/sys"
 +
 +	"github.com/microsoft/go/cryptobackend/hmac"
  )
  
  // New returns a new HMAC hash using the given [hash.Hash] type and key.
+@@ -55,7 +56,7 @@ func New(h func() hash.Hash, key []byte) hash.Hash {
+ 			panic("crypto/hmac: use of hash functions other than SHA-2 or SHA-3 is not allowed in FIPS 140-only mode")
+ 		}
+ 	}
+-	var hm *hmac.HMAC
++	var hm hash.Hash
+ 	subtle.WithDataIndependentTiming(func() {
+ 		hm = hmac.New(h, key)
+ 	})
+@@ -71,7 +72,7 @@ func New(h func() hash.Hash, key []byte) hash.Hash {
+ }
+ 
+ type hmacWrapper struct {
+-	h *hmac.HMAC
++	h hash.Hash
+ }
+ 
+ func (w hmacWrapper) Write(p []byte) (int, error) {
+@@ -118,7 +119,7 @@ func (w hmacClonerWrapper) Clone() (hash.Cloner, error) {
+ 	if err != nil {
+ 		return nil, err
+ 	}
+-	return hmacClonerWrapper{hmacWrapper{any(c).(*hmac.HMAC)}}, nil
++	return hmacClonerWrapper{hmacWrapper{c}}, nil
+ }
+ 
+ // Equal compares two MACs for equality without leaking timing information.
 diff --git a/src/crypto/hmac/hmac_test.go b/src/crypto/hmac/hmac_test.go
-index b324d1f02cda7d..f0b829d0ccabd6 100644
+index b324d1f02cda7ddafa5fd1dfa05903fa7bfbeb22..f0b829d0ccabd6c8f4609befc06148df2501cbeb 100644
 --- a/src/crypto/hmac/hmac_test.go
 +++ b/src/crypto/hmac/hmac_test.go
 @@ -5,7 +5,6 @@
@@ -1805,7 +1783,7 @@ index b324d1f02cda7d..f0b829d0ccabd6 100644
  	"testing"
  )
 diff --git a/src/crypto/hpke/aead.go b/src/crypto/hpke/aead.go
-index fb55c97ddf20c9..7e3cf1d7f80ac0 100644
+index fb55c97ddf20c9b5f81057974c8559a49515ce0c..7e3cf1d7f80ac035444a63ef801d6eb081889066 100644
 --- a/src/crypto/hpke/aead.go
 +++ b/src/crypto/hpke/aead.go
 @@ -9,7 +9,7 @@ import (
@@ -1818,7 +1796,7 @@ index fb55c97ddf20c9..7e3cf1d7f80ac0 100644
  
  // The AEAD is one of the three components of an HPKE ciphersuite, implementing
 diff --git a/src/crypto/internal/cryptotest/fips140.go b/src/crypto/internal/cryptotest/fips140.go
-index a4c9fc977bc136..116106bd0a4cfb 100644
+index a4c9fc977bc136f0d311b681925fe48931ce1163..116106bd0a4cfb080e35a8269a7cd7e6781302f2 100644
 --- a/src/crypto/internal/cryptotest/fips140.go
 +++ b/src/crypto/internal/cryptotest/fips140.go
 @@ -6,6 +6,8 @@ package cryptotest
@@ -1847,7 +1825,7 @@ index a4c9fc977bc136..116106bd0a4cfb 100644
  
  // MustMinimumFIPS140ModuleVersion skips the test if compiled against a lower
 diff --git a/src/crypto/internal/cryptotest/implementations.go b/src/crypto/internal/cryptotest/implementations.go
-index da532ab41c4916..7676d65b7b90fc 100644
+index da532ab41c4916223e5275608693d47dcee8ad3b..7676d65b7b90fc8c865fc9a6f0494ed81c9f4979 100644
 --- a/src/crypto/internal/cryptotest/implementations.go
 +++ b/src/crypto/internal/cryptotest/implementations.go
 @@ -5,8 +5,8 @@
@@ -1861,75 +1839,84 @@ index da532ab41c4916..7676d65b7b90fc 100644
  	"internal/goos"
  	"internal/testenv"
 diff --git a/src/crypto/internal/fips140hash/hash.go b/src/crypto/internal/fips140hash/hash.go
-index 6d67ee8b3429a1..67e7a76a2602b2 100644
+index a6478ed5cdf5be3135c59e6ae314b275b0b9667e..13fea410de2cc817ee264e21467df2ef9dfe693a 100644
 --- a/src/crypto/internal/fips140hash/hash.go
 +++ b/src/crypto/internal/fips140hash/hash.go
-@@ -5,14 +5,17 @@
- package fips140hash
+@@ -6,25 +6,26 @@ package fips140hash
  
- import (
--	fsha3 "crypto/internal/fips140/sha3"
- 	"crypto/sha3"
- 	"hash"
- 	_ "unsafe"
-+
-+	bsha1 "github.com/microsoft/go/cryptobackend/sha1"
-+	bsha256 "github.com/microsoft/go/cryptobackend/sha256"
-+	bsha512 "github.com/microsoft/go/cryptobackend/sha512"
- )
+ import "hash"
  
- //go:linkname sha3Unwrap
--func sha3Unwrap(*sha3.SHA3) *fsha3.Digest
-+func sha3Unwrap(*sha3.SHA3) hash.Hash
+-// sha3Unwrap is registered by crypto/sha3, so that this package doesn't need to
+-// import it, linking it into every binary that uses this package.
+-var sha3Unwrap func(hash.Hash) (hash.Hash, bool)
++var unwraps []func(hash.Hash) (hash.Hash, bool)
  
- // Unwrap returns h, or a crypto/internal/fips140 inner implementation of h.
- //
-@@ -21,6 +24,15 @@ func sha3Unwrap(*sha3.SHA3) *fsha3.Digest
- // [crypto/internal/fips140/sha512.Digest], or
- // [crypto/internal/fips140/sha3.Digest] if it is a FIPS 140-3 approved hash.
- func Unwrap(h hash.Hash) hash.Hash {
-+	if sha1, ok := h.(*bsha1.Hash); ok {
-+		return bsha1.Unwrap(sha1)
-+	}
-+	if sha256, ok := h.(*bsha256.Hash); ok {
-+		return bsha256.Unwrap(sha256)
-+	}
-+	if sha512, ok := h.(*bsha512.Hash); ok {
-+		return bsha512.Unwrap(sha512)
-+	}
- 	if sha3, ok := h.(*sha3.SHA3); ok {
- 		return sha3Unwrap(sha3)
- 	}
-diff --git a/src/crypto/internal/fips140only/fips140only.go b/src/crypto/internal/fips140only/fips140only.go
-index a8d840b17022cc..2a17f7da2d4aaa 100644
---- a/src/crypto/internal/fips140only/fips140only.go
-+++ b/src/crypto/internal/fips140only/fips140only.go
-@@ -18,11 +18,18 @@ func Enforced() bool {
- 	return fips140.Enforced()
+-// RegisterSHA3Unwrap is called by crypto/sha3 at init time with a function
+-// that unwraps a *crypto/sha3.SHA3 into a *crypto/internal/fips140/sha3.Digest.
+-func RegisterSHA3Unwrap(f func(hash.Hash) (hash.Hash, bool)) {
+-	sha3Unwrap = f
++// RegisterUnwrap is called by the hash packages at init time. Matching their
++// concrete wrappers here, rather than importing them, avoids linking unused
++// hashes into every program that uses Unwrap.
++func RegisterUnwrap[H hash.Hash](f func(H) hash.Hash) {
++	unwraps = append(unwraps, func(h hash.Hash) (hash.Hash, bool) {
++		s, ok := h.(H)
++		if !ok {
++			return nil, false
++		}
++		return f(s), true
++	})
  }
  
+-// Unwrap returns h, or a crypto/internal/fips140 inner implementation of h.
+-//
+-// The return value can be type asserted to one of
+-// [crypto/internal/fips140/sha256.Digest],
+-// [crypto/internal/fips140/sha512.Digest], or
+-// [crypto/internal/fips140/sha3.Digest] if it is a FIPS 140-3 approved hash.
++// Unwrap returns the underlying FIPS module or native backend implementation
++// of a recognized hash wrapper, or h itself.
+ func Unwrap(h hash.Hash) hash.Hash {
+-	if sha3Unwrap != nil {
+-		if d, ok := sha3Unwrap(h); ok {
++	for _, unwrap := range unwraps {
++		if d, ok := unwrap(h); ok {
+ 			return d
+ 		}
+ 	}
+diff --git a/src/crypto/internal/fips140only/fips140only.go b/src/crypto/internal/fips140only/fips140only.go
+index 6b5da80d4fc25032d198b3c2100a39f9ab7b99d7..7947e4301127cc53cee22739bdfad89cf1887052 100644
+--- a/src/crypto/internal/fips140only/fips140only.go
++++ b/src/crypto/internal/fips140only/fips140only.go
+@@ -4,10 +4,22 @@
+ 
+ package fips140only
+ 
+-import "crypto/fips140"
++import (
++	"crypto/fips140"
++	"hash"
++)
+ 
+ // Enforced reports whether FIPS 140-only mode is enabled and enforced, in which non-approved
+ // cryptography returns an error or panics.
+ func Enforced() bool {
+ 	return fips140.Enforced()
+ }
++
 +// BackendApprovedHash is set by a crypto backend during init to provide
 +// backend-specific FIPS hash approval checking. If nil, only the standard
 +// library FIPS hash types are recognized as approved.
 +var BackendApprovedHash func(h hash.Hash) bool
 +
- func ApprovedHash(h hash.Hash) bool {
- 	switch h.(type) {
- 	case *sha256.Digest, *sha512.Digest, *sha3.Digest:
- 		return true
--	default:
--		return false
- 	}
-+	if BackendApprovedHash != nil {
-+		return BackendApprovedHash(h)
-+	}
-+	return false
- }
++func backendApprovedHash(h hash.Hash) bool {
++	return BackendApprovedHash != nil && BackendApprovedHash(h)
++}
 diff --git a/src/crypto/internal/fips140only/fips140only_test.go b/src/crypto/internal/fips140only/fips140only_test.go
-index a940fb2a3a0010..07d93719abbbe6 100644
+index d841de38826ce62e98c69bd2292dcd5d0e7e2a14..404514756e8f73ccd7d69d01abb434c9eae81ef8 100644
 --- a/src/crypto/internal/fips140only/fips140only_test.go
 +++ b/src/crypto/internal/fips140only/fips140only_test.go
-@@ -38,9 +38,12 @@ import (
+@@ -39,9 +39,12 @@ import (
  	"io"
  	"math/big"
  	"os"
@@ -1942,7 +1929,7 @@ index a940fb2a3a0010..07d93719abbbe6 100644
  	"golang.org/x/crypto/chacha20poly1305"
  )
  
-@@ -81,7 +84,12 @@ func testFIPS140Only(t *testing.T) {
+@@ -82,7 +85,12 @@ func testFIPS140Only(t *testing.T) {
  	expectPanic(t, func() { cipher.NewCFBEncrypter(aesBlock, iv) })
  	expectPanic(t, func() { cipher.NewCFBDecrypter(aesBlock, iv) })
  
@@ -1956,7 +1943,7 @@ index a940fb2a3a0010..07d93719abbbe6 100644
  	expectPanic(t, func() { cipher.NewCTR(notAESBlock, iv) })
  
  	expectPanic(t, func() { cipher.NewOFB(aesBlock, iv) })
-@@ -105,6 +113,13 @@ func testFIPS140Only(t *testing.T) {
+@@ -106,6 +114,13 @@ func testFIPS140Only(t *testing.T) {
  
  	expectPanic(t, func() { sha1.New().Sum(nil) })
  	expectErr(t, errRet2(sha1.New().Write(make([]byte, 16))))
@@ -1970,37 +1957,64 @@ index a940fb2a3a0010..07d93719abbbe6 100644
  	expectPanic(t, func() { sha1.Sum([]byte("foo")) })
  
  	withApprovedHash(func(h crypto.Hash) { h.New().Sum(nil) })
-@@ -306,10 +321,12 @@ bXVL8iKLrG91IYQByUHZIn3WVAd2bfi4MfKagRt0ggd4
- 	expectErr(t, errRet2(hpke.Seal(hpkeK.PublicKey(), hpke.HKDFSHA256(), hpke.ChaCha20Poly1305(), nil, nil)))
- 	expectErr(t, errRet2(hpke.Open(hpkeK, hpke.HKDFSHA256(), hpke.ChaCha20Poly1305(), nil, make([]byte, 2000))))
+@@ -347,7 +362,7 @@ bXVL8iKLrG91IYQByUHZIn3WVAd2bfi4MfKagRt0ggd4
  
--	// fips140=only mode should prevent any operation that would make the FIPS
--	// 140-3 module set its service indicator to false.
+ 	// fips140=only mode should prevent any operation that would make the FIPS
+ 	// 140-3 module set its service indicator to false.
 -	if !fips140.ServiceIndicator() {
--		t.Errorf("service indicator not set")
-+	if !boring.Enabled {
-+		// fips140=only mode should prevent any operation that would make the FIPS
-+		// 140-3 module set its service indicator to false.
-+		if !fips140.ServiceIndicator() {
-+			t.Errorf("service indicator not set")
-+		}
++	if !boring.Enabled && !fips140.ServiceIndicator() {
+ 		t.Errorf("service indicator not set")
  	}
  }
+diff --git a/src/crypto/internal/fips140only/hash_fips140v1.0.go b/src/crypto/internal/fips140only/hash_fips140v1.0.go
+index b8eaf7361a4fb68e52a829d40710c564d5e30ded..cd909f6e7cc35b3506f083a2bb0664ca85d75521 100644
+--- a/src/crypto/internal/fips140only/hash_fips140v1.0.go
++++ b/src/crypto/internal/fips140only/hash_fips140v1.0.go
+@@ -15,12 +15,12 @@ import (
+ )
  
+ // ApprovedHash reports whether h, after [fips140hash.Unwrap], is an approved
+-// hash implementation from the FIPS 140-3 module.
++// hash implementation from the FIPS 140-3 module or the native backend.
+ func ApprovedHash(h hash.Hash) bool {
+-	switch fips140hash.Unwrap(h).(type) {
++	switch h := fips140hash.Unwrap(h).(type) {
+ 	case *sha256.Digest, *sha512.Digest, *sha3.Digest:
+ 		return true
+ 	default:
+-		return false
++		return backendApprovedHash(h)
+ 	}
+ }
+diff --git a/src/crypto/internal/fips140only/hash_fips140v1.28.go b/src/crypto/internal/fips140only/hash_fips140v1.28.go
+index aa32ffb32faecad74a6388e07093f77d04a8cb47..febd8eef139e313685f68099a46bb52c323071d0 100644
+--- a/src/crypto/internal/fips140only/hash_fips140v1.28.go
++++ b/src/crypto/internal/fips140only/hash_fips140v1.28.go
+@@ -13,7 +13,8 @@ import (
+ )
+ 
+ // ApprovedHash reports whether h, after [fips140hash.Unwrap], is an approved
+-// hash implementation from the FIPS 140-3 module.
++// hash implementation from the FIPS 140-3 module or the native backend.
+ func ApprovedHash(h hash.Hash) bool {
+-	return fips140.ApprovedHash(fips140hash.Unwrap(h))
++	h = fips140hash.Unwrap(h)
++	return fips140.ApprovedHash(h) || backendApprovedHash(h)
+ }
 diff --git a/src/crypto/internal/fips140test/acvp_test.go b/src/crypto/internal/fips140test/acvp_test.go
-index 333dee95e3327c..9ce843895fc60e 100644
+index 10b7fcb4cc23f6329c079067b2fbccda96b42f63..721a019c46c2f1338d6ffa0424425682caf4dddf 100644
 --- a/src/crypto/internal/fips140test/acvp_test.go
 +++ b/src/crypto/internal/fips140test/acvp_test.go
-@@ -50,6 +50,8 @@ import (
- 	"encoding/binary"
+@@ -51,6 +51,8 @@ import (
  	"errors"
+ 	"flag"
  	"fmt"
 +	boring "github.com/microsoft/go/cryptobackend"
 +	bfips140 "github.com/microsoft/go/cryptobackend/fips140"
  	"hash"
  	"internal/testenv"
  	"io"
-@@ -2106,6 +2108,10 @@ func cmdKtsIfcResponderAft(h func() hash.Hash) command {
+@@ -2158,6 +2160,10 @@ func cmdKtsIfcResponderAft(h func() hash.Hash) command {
  func TestACVP(t *testing.T) {
  	testenv.SkipIfShortAndSlow(t)
  
@@ -2010,9 +2024,9 @@ index 333dee95e3327c..9ce843895fc60e 100644
 +
  	const (
  		bsslModule    = "boringssl.googlesource.com/boringssl.git"
- 		bsslVersion   = "v0.0.0-20260804180546-69dd9a8a2afc"
+ 		bsslVersion   = "v0.0.0-20261111171859-cf762d02fe75"
 diff --git a/src/crypto/internal/fips140test/cast_test.go b/src/crypto/internal/fips140test/cast_test.go
-index 99eab7e5de91e4..e5b36643ae9702 100644
+index 99eab7e5de91e43838470d62fc766510d999f2d8..e5b36643ae9702c6307b9c7d8fc9f516bfb4d937 100644
 --- a/src/crypto/internal/fips140test/cast_test.go
 +++ b/src/crypto/internal/fips140test/cast_test.go
 @@ -162,6 +162,7 @@ func TestConditionals(t *testing.T) {
@@ -2032,7 +2046,7 @@ index 99eab7e5de91e4..e5b36643ae9702 100644
  	cryptotest.MustSupportFIPS140(t)
  
 diff --git a/src/crypto/internal/fips140test/fips_test.go b/src/crypto/internal/fips140test/fips_test.go
-index 02f9f735ab7e01..6d82571a2f9cd3 100644
+index eb690a7b649548f790ea94d567b7e3240e4002a1..ffca82dbaab8d2da641aa2f09c0e75062dfe12ae 100644
 --- a/src/crypto/internal/fips140test/fips_test.go
 +++ b/src/crypto/internal/fips140test/fips_test.go
 @@ -15,7 +15,6 @@ package fipstest
@@ -2040,10 +2054,10 @@ index 02f9f735ab7e01..6d82571a2f9cd3 100644
  import (
  	"bytes"
 -	"crypto/internal/boring"
+ 	"crypto/internal/cryptotest"
  	"crypto/internal/fips140"
  	"crypto/internal/fips140/aes"
- 	"crypto/internal/fips140/aes/gcm"
-@@ -40,6 +39,8 @@ import (
+@@ -41,6 +40,8 @@ import (
  	"runtime/debug"
  	"strings"
  	"testing"
@@ -2053,15 +2067,16 @@ index 02f9f735ab7e01..6d82571a2f9cd3 100644
  
  func moduleStatus(t *testing.T) {
 diff --git a/src/crypto/internal/rand/rand.go b/src/crypto/internal/rand/rand.go
-index d12cc7586c45cc..3c8c64774b9b2c 100644
+index 32d2f43981229d3f94d73d257535c7be5192e203..332ea6ae31b9a3dcb94e7791e37e63a30a619a75 100644
 --- a/src/crypto/internal/rand/rand.go
 +++ b/src/crypto/internal/rand/rand.go
-@@ -6,11 +6,12 @@ package rand
+@@ -6,12 +6,13 @@ package rand
  
  import (
  	"crypto/internal/boring"
 -	"crypto/internal/fips140/drbg"
  	"crypto/internal/randutil"
+ 	"crypto/subtle"
  	"internal/godebug"
  	"io"
  	_ "unsafe"
@@ -2071,7 +2086,7 @@ index d12cc7586c45cc..3c8c64774b9b2c 100644
  
  // defaultReader aliases [drbg.DefaultReader], so that [reader]
 diff --git a/src/crypto/md5/md5.go b/src/crypto/md5/md5.go
-index f1287887ff5e25..a6db88d7200e22 100644
+index 967a4c28801ba8d7c48c7021b2ae9d05ecaab2a3..8e031fdd2c81312f34631683ad4049ce2abfdee8 100644
 --- a/src/crypto/md5/md5.go
 +++ b/src/crypto/md5/md5.go
 @@ -16,6 +16,9 @@ import (
@@ -2094,21 +2109,18 @@ index f1287887ff5e25..a6db88d7200e22 100644
  	d := new(digest)
  	d.Reset()
  	return d
-@@ -203,6 +209,12 @@ func (d *digest) checkSum() [Size]byte {
+@@ -202,6 +208,9 @@ func (d *digest) checkSum(digest *[Size]byte) {
  
  // Sum returns the MD5 checksum of the data.
  func Sum(data []byte) [Size]byte {
-+	if boring.Enabled && bmd5.Supports() {
-+		if fips140only.Enforced() {
-+			panic("crypto/md5: use of MD5 is not allowed in FIPS 140-only mode")
-+		}
++	if boring.Enabled && bmd5.Supports() && !fips140only.Enforced() {
 +		return bmd5.Sum(data)
 +	}
  	var d digest
  	d.Reset()
  	d.Write(data)
 diff --git a/src/crypto/md5/md5_test.go b/src/crypto/md5/md5_test.go
-index 674764b2121ebd..37aea88fb7fcf0 100644
+index 674764b2121ebdf15e810728746a2d723742287f..37aea88fb7fcf095aa652461c508cd08e7ba5f64 100644
 --- a/src/crypto/md5/md5_test.go
 +++ b/src/crypto/md5/md5_test.go
 @@ -9,7 +9,9 @@ import (
@@ -2170,14 +2182,15 @@ index 674764b2121ebd..37aea88fb7fcf0 100644
  
  func maybeCloner(h hash.Hash) any {
 diff --git a/src/crypto/mldsa/mldsa_fips140v1.26.go b/src/crypto/mldsa/mldsa_fips140v1.26.go
-index d3ee1f0daec096..d9b7be7084f597 100644
+index 171bc4b94c453006c0c75d8bcc8f4311c2a95734..95274522edc4c01dd9200d32741f9e04ba175132 100644
 --- a/src/crypto/mldsa/mldsa_fips140v1.26.go
 +++ b/src/crypto/mldsa/mldsa_fips140v1.26.go
-@@ -8,9 +8,10 @@ package mldsa
+@@ -8,10 +8,11 @@ package mldsa
  
  import (
  	"crypto"
 -	"crypto/internal/fips140/mldsa"
+ 	"crypto/subtle"
  	"errors"
  	"io"
 +
@@ -2185,34 +2198,61 @@ index d3ee1f0daec096..d9b7be7084f597 100644
  )
  
  // PrivateKey is an in-memory ML-DSA private key. It implements [crypto.Signer]
-@@ -25,16 +26,22 @@ var errInvalidParameters = errors.New("mldsa: invalid parameters")
+@@ -26,37 +27,30 @@ var errInvalidParameters = errors.New("mldsa: invalid parameters")
  
  // GenerateKey generates a new random ML-DSA private key.
  func GenerateKey(params Parameters) (*PrivateKey, error) {
-+	var k *mldsa.PrivateKey
-+	var err error
++	// Outline the DIT closure so callers can stack-allocate the result.
++	return generateKey(&PrivateKey{}, params)
++}
++
++func generateKey(a *PrivateKey, params Parameters) (key *PrivateKey, err error) {
  	switch params {
  	case MLDSA44():
--		return &PrivateKey{k: *mldsa.GenerateKey44()}, nil
-+		k, err = mldsa.GenerateKey44()
+-		a := &PrivateKey{}
+-		generateKey44(a)
+-		return a, nil
++		subtle.WithDataIndependentTiming(func() { key, err = a.setKey(mldsa.GenerateKey44()) })
  	case MLDSA65():
--		return &PrivateKey{k: *mldsa.GenerateKey65()}, nil
-+		k, err = mldsa.GenerateKey65()
+-		a := &PrivateKey{}
+-		generateKey65(a)
+-		return a, nil
++		subtle.WithDataIndependentTiming(func() { key, err = a.setKey(mldsa.GenerateKey65()) })
  	case MLDSA87():
--		return &PrivateKey{k: *mldsa.GenerateKey87()}, nil
-+		k, err = mldsa.GenerateKey87()
+-		a := &PrivateKey{}
+-		generateKey87(a)
+-		return a, nil
++		subtle.WithDataIndependentTiming(func() { key, err = a.setKey(mldsa.GenerateKey87()) })
  	default:
  		return nil, errInvalidParameters
  	}
++	return key, err
+ }
+ 
+-//go:noinline
+-func generateKey44(a *PrivateKey) {
+-	subtle.WithDataIndependentTiming(func() { a.k = *mldsa.GenerateKey44() })
+-}
+-
+-//go:noinline
+-func generateKey65(a *PrivateKey) {
+-	subtle.WithDataIndependentTiming(func() { a.k = *mldsa.GenerateKey65() })
+-}
+-
+-//go:noinline
+-func generateKey87(a *PrivateKey) {
+-	subtle.WithDataIndependentTiming(func() { a.k = *mldsa.GenerateKey87() })
++func (a *PrivateKey) setKey(k *mldsa.PrivateKey, err error) (*PrivateKey, error) {
 +	if err != nil {
 +		return nil, err
 +	}
-+	return &PrivateKey{k: *k}, nil
++	a.k = *k
++	return a, nil
  }
  
  // NewPrivateKey decodes an ML-DSA private key from the given seed.
 diff --git a/src/crypto/mldsa/mldsa_test.go b/src/crypto/mldsa/mldsa_test.go
-index 0a2fc4edf11183..87407c3b097151 100644
+index 6ba8d4200defdb07d94a8f1706e52c604d599e0a..490fdcfa0c4b31070363b34230cf02450b89c951 100644
 --- a/src/crypto/mldsa/mldsa_test.go
 +++ b/src/crypto/mldsa/mldsa_test.go
 @@ -18,6 +18,9 @@ import (
@@ -2234,7 +2274,7 @@ index 0a2fc4edf11183..87407c3b097151 100644
  			t.Fatalf("public key mismatch")
  		}
  		if err := Verify(dk.PublicKey(), msg, sig, nil); err != nil {
-@@ -154,6 +157,41 @@ func testGenerateKey(t *testing.T, params Parameters) {
+@@ -129,6 +132,41 @@ func testAllParameters(t *testing.T, f func(*testing.T, Parameters)) {
  	}
  }
  
@@ -2276,7 +2316,7 @@ index 0a2fc4edf11183..87407c3b097151 100644
  func TestAllocations(t *testing.T) {
  	// We allocate
  	//
-@@ -178,13 +216,23 @@ func TestAllocations(t *testing.T) {
+@@ -153,13 +191,23 @@ func TestAllocations(t *testing.T) {
  		expected += 3
  	}
  	cryptotest.SkipTestAllocations(t)
@@ -2302,7 +2342,7 @@ index 0a2fc4edf11183..87407c3b097151 100644
  		if err != nil {
  			t.Fatalf("NewPrivateKey: %v", err)
  		}
-@@ -192,7 +240,7 @@ func TestAllocations(t *testing.T) {
+@@ -167,7 +215,7 @@ func TestAllocations(t *testing.T) {
  			t.Fatalf("keys not equal")
  		}
  		pkBytes := k.PublicKey().Bytes()
@@ -2312,30 +2352,68 @@ index 0a2fc4edf11183..87407c3b097151 100644
  			t.Fatalf("NewPublicKey: %v", err)
  		}
 diff --git a/src/crypto/mlkem/mlkem.go b/src/crypto/mlkem/mlkem.go
-index f0fd6a4993a8e6..0ced3d16a2df98 100644
+index 102a1a6d21c8e322d3d7ac6db095ddf7d7ccb742..32a1369f483eaf01a2c1179bc66a866767e83436 100644
 --- a/src/crypto/mlkem/mlkem.go
 +++ b/src/crypto/mlkem/mlkem.go
-@@ -13,7 +13,8 @@ package mlkem
+@@ -13,8 +13,9 @@ package mlkem
  
  import (
  	"crypto"
 -	"crypto/internal/fips140/mlkem"
+ 	"crypto/subtle"
 +
 +	"github.com/microsoft/go/cryptobackend/mlkem"
  )
  
  const (
+diff --git a/src/crypto/mlkem/mlkem_test.go b/src/crypto/mlkem/mlkem_test.go
+index 51fa9fb5a2bf3f84461cb0da0fd4862e99b9edd4..c74cf1005a24b2f9db44351193f495fdac7ef6e2 100644
+--- a/src/crypto/mlkem/mlkem_test.go
++++ b/src/crypto/mlkem/mlkem_test.go
+@@ -15,7 +15,11 @@ import (
+ 	"crypto/rand"
+ 	"encoding/hex"
+ 	"flag"
++	"runtime"
+ 	"testing"
++
++	boring "github.com/microsoft/go/cryptobackend"
++	bmlkem "github.com/microsoft/go/cryptobackend/mlkem"
+ )
+ 
+ type encapsulationKey interface {
+@@ -306,11 +310,18 @@ func TestAllocations(t *testing.T) {
+ 	//
+ 	// Still, check we are not slipping more allocations in.
+ 	var expected float64 = 10
+-	if fips140.Enabled() {
++	native := boring.Enabled && bmlkem.Supports768()
++	if !native && fips140.Enabled() {
+ 		// The PCT does an encapsulation/decapsulation cycle, which allocates
+ 		// the shared key slices and the ciphertext.
+ 		expected += 3
+ 	}
++	switch {
++	case native && (runtime.GOOS == "linux" || runtime.GOOS == "freebsd"):
++		expected = 17 // OpenSSL key and parameter handling.
++	case boring.Enabled && !native:
++		expected += 5 // Key wrappers on the Go fallback path.
++	}
+ 	if allocs := testing.AllocsPerRun(100, func() {
+ 		k, err := GenerateKey768()
+ 		if err != nil {
 diff --git a/src/crypto/pbkdf2/pbkdf2.go b/src/crypto/pbkdf2/pbkdf2.go
-index 0bc14be888d9d6..fc363e7053da9b 100644
+index d649026e33a7fda07ed7e3cabb428e38eb6ccd98..9da4b4f04e08f1ea23190642ef23798eacec26a6 100644
 --- a/src/crypto/pbkdf2/pbkdf2.go
 +++ b/src/crypto/pbkdf2/pbkdf2.go
-@@ -11,11 +11,12 @@
+@@ -11,12 +11,13 @@
  package pbkdf2
  
  import (
 -	"crypto/internal/fips140/pbkdf2"
  	"crypto/internal/fips140hash"
  	"crypto/internal/fips140only"
+ 	"crypto/subtle"
  	"errors"
  	"hash"
 +
@@ -2344,7 +2422,7 @@ index 0bc14be888d9d6..fc363e7053da9b 100644
  
  // Key derives a key from the password, salt and iteration count, returning a
 diff --git a/src/crypto/pbkdf2/pbkdf2_test.go b/src/crypto/pbkdf2/pbkdf2_test.go
-index eb0ed14e243c6b..c0cdca547261c0 100644
+index eb0ed14e243c6ba22e4de47cadc139f0c0ced177..c0cdca547261c0f8daa700b3fb90541fbc5dcf3d 100644
 --- a/src/crypto/pbkdf2/pbkdf2_test.go
 +++ b/src/crypto/pbkdf2/pbkdf2_test.go
 @@ -6,12 +6,13 @@ package pbkdf2_test
@@ -2373,7 +2451,7 @@ index eb0ed14e243c6b..c0cdca547261c0 100644
  	// 32-bit platforms), since the max value for keyLength is 1<<31-1 and
  	// 1<<31-1 * hLen will always be less than 1<<32-1 * hLen.
 diff --git a/src/crypto/purego_test.go b/src/crypto/purego_test.go
-index ebc9110cecee82..c15de6f7ebfd0d 100644
+index ebc9110cecee82bcaea66d2a95987f309a36e633..c15de6f7ebfd0d0e4def8101ce2c3f887807a8b9 100644
 --- a/src/crypto/purego_test.go
 +++ b/src/crypto/purego_test.go
 @@ -41,7 +41,7 @@ func TestPureGoTag(t *testing.T) {
@@ -2386,15 +2464,16 @@ index ebc9110cecee82..c15de6f7ebfd0d 100644
  		}
  
 diff --git a/src/crypto/rand/rand.go b/src/crypto/rand/rand.go
-index 018fe013cef600..729c0d4348a0d6 100644
+index 5185117c00f0f5cc5f608b47167080392da87879..46eaa9fccf102268bca6b794edc63ffe216b7eb5 100644
 --- a/src/crypto/rand/rand.go
 +++ b/src/crypto/rand/rand.go
-@@ -8,11 +8,12 @@ package rand
+@@ -8,12 +8,13 @@ package rand
  
  import (
  	"crypto/internal/boring"
 -	"crypto/internal/fips140/drbg"
  	"crypto/internal/rand"
+ 	"crypto/subtle"
  	"io"
  	_ "unsafe"
  
@@ -2404,7 +2483,7 @@ index 018fe013cef600..729c0d4348a0d6 100644
  	// crypto/internal/rand.SetTestingReader works.
  	_ "crypto/internal/rand"
 diff --git a/src/crypto/rand/rand_test.go b/src/crypto/rand/rand_test.go
-index 596f6d434065fd..e67ec4618acf87 100644
+index 596f6d434065fdc7eeabbccd8f2e17ee8603a5a6..e67ec4618acf8759c12d23d0f9397a9689d6b352 100644
 --- a/src/crypto/rand/rand_test.go
 +++ b/src/crypto/rand/rand_test.go
 @@ -10,6 +10,7 @@ import (
@@ -2435,8 +2514,38 @@ index 596f6d434065fd..e67ec4618acf87 100644
  	}
  }
  
+diff --git a/src/crypto/rand/text_test.go b/src/crypto/rand/text_test.go
+index e6e9bde9cc3277cfcb7e72c71e1c20f93961525f..8499da3bdbe7302d53434626016d132f096127ae 100644
+--- a/src/crypto/rand/text_test.go
++++ b/src/crypto/rand/text_test.go
+@@ -8,6 +8,7 @@ import (
+ 	"crypto/internal/cryptotest"
+ 	"crypto/rand"
+ 	"fmt"
++	boring "github.com/microsoft/go/cryptobackend"
+ 	"testing"
+ )
+ 
+@@ -73,11 +74,15 @@ func indexSetTable(t *testing.T, indexSet [26]map[rune]int) {
+ 
+ func TestAllocations(t *testing.T) {
+ 	cryptotest.SkipTestAllocations(t)
++	expectedAllocations := 0
++	if boring.Enabled {
++		expectedAllocations = 1
++	}
+ 	n := int(testing.AllocsPerRun(10, func() {
+ 		rand.Text()
+ 	}))
+-	if n > 0 {
+-		t.Errorf("allocs = %d, want 0", n)
++	if n > expectedAllocations {
++		t.Errorf("allocs = %d, want %d", n, expectedAllocations)
+ 	}
+ }
+ 
 diff --git a/src/crypto/rc4/rc4.go b/src/crypto/rc4/rc4.go
-index c4d2b0d382e7fc..b2b61721e9d340 100644
+index c4d2b0d382e7fc6f095cf986c51917a67096a160..b2b61721e9d340309261163acb36cdd428603dbe 100644
 --- a/src/crypto/rc4/rc4.go
 +++ b/src/crypto/rc4/rc4.go
 @@ -14,12 +14,17 @@ import (
@@ -2494,10 +2603,10 @@ index c4d2b0d382e7fc..b2b61721e9d340 100644
  		return
  	}
 diff --git a/src/crypto/rsa/fips.go b/src/crypto/rsa/fips.go
-index e756512fecd6d5..e95f373343ce26 100644
+index 806c6bc45d84773298513b240b7bff83a4c05c86..d24c8fe35e3156815b788ed51a7b172ac9ed2cce 100644
 --- a/src/crypto/rsa/fips.go
 +++ b/src/crypto/rsa/fips.go
-@@ -7,13 +7,14 @@ package rsa
+@@ -7,7 +7,6 @@ package rsa
  import (
  	"crypto"
  	"crypto/internal/boring"
@@ -2505,6 +2614,7 @@ index e756512fecd6d5..e95f373343ce26 100644
  	"crypto/internal/fips140hash"
  	"crypto/internal/fips140only"
  	"crypto/internal/rand"
+@@ -15,6 +14,8 @@ import (
  	"errors"
  	"hash"
  	"io"
@@ -2514,7 +2624,7 @@ index e756512fecd6d5..e95f373343ce26 100644
  
  const (
 diff --git a/src/crypto/rsa/pkcs1v15.go b/src/crypto/rsa/pkcs1v15.go
-index bfe7346fc67c54..fd23566a0cd430 100644
+index 490f84dfa66dc056ca376d7f50fd209c3ed1bdce..d30f48d13707b950944761e1cebd4c622a0c37dc 100644
 --- a/src/crypto/rsa/pkcs1v15.go
 +++ b/src/crypto/rsa/pkcs1v15.go
 @@ -6,12 +6,13 @@ package rsa
@@ -2532,8 +2642,55 @@ index bfe7346fc67c54..fd23566a0cd430 100644
  )
  
  // This file implements encryption and decryption using PKCS #1 v1.5 padding.
+@@ -190,11 +191,9 @@ func DecryptPKCS1v15SessionKey(random io.Reader, priv *PrivateKey, ciphertext []
+ 		return ErrDecryption
+ 	}
+ 
+-	var err error
++	// decryptPKCS1v15 enables DIT after looking up the backend key.
++	valid, em, index, err := decryptPKCS1v15(priv, ciphertext)
+ 	subtle.WithDataIndependentTiming(func() {
+-		var valid, index int
+-		var em []byte
+-		valid, em, index, err = decryptPKCS1v15(priv, ciphertext)
+ 		if err != nil {
+ 			return
+ 		}
+@@ -229,8 +228,19 @@ func decryptPKCS1v15(priv *PrivateKey, ciphertext []byte) (valid int, em []byte,
+ 		return 0, nil, 0, err
+ 	}
+ 
++	useBoring := boring.Enabled && priv.N.BitLen() >= 1024
++	var fk *rsa.PrivateKey
++	if !useBoring {
++		// The backend key cache can start a cleanup goroutine on a miss.
++		// Don't let it inherit DIT.
++		fk, err = fipsPrivateKey(priv)
++		if err != nil {
++			return 0, nil, 0, err
++		}
++	}
++
+ 	subtle.WithDataIndependentTiming(func() {
+-		if boring.Enabled && priv.N.BitLen() >= 1024 {
++		if useBoring {
+ 			var bkey *boring.PrivateKeyRSA
+ 			bkey, err = boringPrivateKey(priv)
+ 			if err != nil {
+@@ -242,11 +252,6 @@ func decryptPKCS1v15(priv *PrivateKey, ciphertext []byte) (valid int, em []byte,
+ 				return
+ 			}
+ 		} else {
+-			var fk *rsa.PrivateKey
+-			fk, err = fipsPrivateKey(priv)
+-			if err != nil {
+-				return
+-			}
+ 			em, err = rsa.DecryptWithoutCheck(fk, ciphertext)
+ 			if err != nil {
+ 				err = ErrDecryption
 diff --git a/src/crypto/rsa/rsa.go b/src/crypto/rsa/rsa.go
-index 93e08ed6cd8f71..ecdedee5f3e3db 100644
+index 019f9dcaf2940fa494d9b316ea53eaf46e581f46..87a96cd4cd1b41e4a7ea25eeaab7f9b076b23192 100644
 --- a/src/crypto/rsa/rsa.go
 +++ b/src/crypto/rsa/rsa.go
 @@ -45,7 +45,6 @@ import (
@@ -2580,7 +2737,7 @@ index 93e08ed6cd8f71..ecdedee5f3e3db 100644
  			Dp:        new(big.Int).SetBytes(dP),
  			Dq:        new(big.Int).SetBytes(dQ),
  			Qinv:      new(big.Int).SetBytes(qInv),
-@@ -681,25 +682,18 @@ func (priv *PrivateKey) precomputeLegacy() (PrecomputedValues, error) {
+@@ -693,25 +694,18 @@ func (priv *PrivateKey) precomputeLegacy() (PrecomputedValues, error) {
  	return precomputed, nil
  }
  
@@ -2617,7 +2774,7 @@ index 93e08ed6cd8f71..ecdedee5f3e3db 100644
 +		priv.Precomputed.Dp, priv.Precomputed.Dq, priv.Precomputed.Qinv, priv.Precomputed.fips)
  }
 diff --git a/src/crypto/rsa/rsa_test.go b/src/crypto/rsa/rsa_test.go
-index cdcd6db86469a8..598269b2b4e0e8 100644
+index cdcd6db86469a85868a1c44b8b3fee5ad8fee57b..598269b2b4e0e8483622b61d4a46b7e2835cb6ff 100644
 --- a/src/crypto/rsa/rsa_test.go
 +++ b/src/crypto/rsa/rsa_test.go
 @@ -27,9 +27,12 @@ import (
@@ -2658,14 +2815,15 @@ index cdcd6db86469a8..598269b2b4e0e8 100644
  }
  
 diff --git a/src/crypto/sha1/sha1.go b/src/crypto/sha1/sha1.go
-index df53d39a72d5b7..03e917e462cc46 100644
+index 2d83c0ac620e03b3a656f8df87d0d740c7d6877d..63405e7ab7ce7b9bd62bbd75e940761c6e3eeabb 100644
 --- a/src/crypto/sha1/sha1.go
 +++ b/src/crypto/sha1/sha1.go
-@@ -10,11 +10,13 @@ package sha1
+@@ -10,15 +10,19 @@ package sha1
  
  import (
  	"crypto"
 -	"crypto/internal/boring"
++	"crypto/internal/fips140hash"
  	"crypto/internal/fips140only"
  	"errors"
  	"hash"
@@ -2676,7 +2834,12 @@ index df53d39a72d5b7..03e917e462cc46 100644
  )
  
  func init() {
-@@ -119,7 +121,7 @@ func (d *digest) Reset() {
+ 	crypto.RegisterHash(crypto.SHA1, New)
++	fips140hash.RegisterUnwrap(bsha1.Unwrap)
+ }
+ 
+ // The size of a SHA-1 checksum in bytes.
+@@ -119,7 +123,7 @@ func (d *digest) Reset() {
  // state of the hash.
  func New() hash.Hash {
  	if boring.Enabled {
@@ -2685,15 +2848,15 @@ index df53d39a72d5b7..03e917e462cc46 100644
  	}
  	d := new(digest)
  	d.Reset()
-@@ -163,7 +165,6 @@ func (d *digest) Write(p []byte) (nn int, err error) {
+@@ -163,7 +167,6 @@ func (d *digest) Write(p []byte) (nn int, err error) {
  }
  
  func (d *digest) Sum(in []byte) []byte {
 -	boring.Unreachable()
  	// Make a copy of d so that caller can keep writing and summing.
  	d0 := *d
- 	hash := d0.checkSum()
-@@ -281,12 +282,12 @@ func (d *digest) constSum() [Size]byte {
+ 	var hash [Size]byte
+@@ -278,12 +281,12 @@ func (d *digest) constSum() [Size]byte {
  
  // Sum returns the SHA-1 checksum of the data.
  func Sum(data []byte) [Size]byte {
@@ -2710,7 +2873,7 @@ index df53d39a72d5b7..03e917e462cc46 100644
  	d.Reset()
  	d.Write(data)
 diff --git a/src/crypto/sha1/sha1_test.go b/src/crypto/sha1/sha1_test.go
-index 745dce5c9ff158..e75dabb589cb96 100644
+index 745dce5c9ff1588a0aa2e5b2311a7b2d108cd850..e75dabb589cb968c0fa1f4002d46e8f577cd036a 100644
 --- a/src/crypto/sha1/sha1_test.go
 +++ b/src/crypto/sha1/sha1_test.go
 @@ -11,6 +11,7 @@ import (
@@ -2765,46 +2928,50 @@ index 745dce5c9ff158..e75dabb589cb96 100644
  
  func maybeCloner(h hash.Hash) any {
 diff --git a/src/crypto/sha256/sha256.go b/src/crypto/sha256/sha256.go
-index 069938a22dbc5a..42c8d262752bf4 100644
+index 5c532ee95fcacd26f9495703ab078c1a5bfbe2ae..21587c1ea5661e2775545bfcc8fe933053731492 100644
 --- a/src/crypto/sha256/sha256.go
 +++ b/src/crypto/sha256/sha256.go
-@@ -9,8 +9,9 @@ package sha256
- import (
+@@ -10,9 +10,10 @@ import (
  	"crypto"
  	"crypto/internal/boring"
+ 	_ "crypto/internal/fips140/check"
 -	"crypto/internal/fips140/sha256"
+ 	"crypto/subtle"
  	"hash"
 +
 +	"github.com/microsoft/go/cryptobackend/sha256"
  )
  
  func init() {
-@@ -54,11 +55,7 @@ func Sum256(data []byte) [Size]byte {
+@@ -56,12 +57,8 @@ func Sum256(data []byte) [Size]byte {
  	if boring.Enabled {
  		return boring.SHA256(data)
  	}
 -	h := New()
--	h.Write(data)
--	var sum [Size]byte
--	h.Sum(sum[:0])
--	return sum
-+	return sha256.Sum256(data)
+ 	var sum [Size]byte
+-	subtle.WithDataIndependentTiming(func() {
+-		h.Write(data)
+-		h.Sum(sum[:0])
+-	})
++	subtle.WithDataIndependentTiming(func() { sum = sha256.Sum256(data) })
+ 	return sum
  }
  
- // Sum224 returns the SHA224 checksum of the data.
-@@ -66,9 +63,5 @@ func Sum224(data []byte) [Size224]byte {
+@@ -70,11 +67,7 @@ func Sum224(data []byte) [Size224]byte {
  	if boring.Enabled {
  		return boring.SHA224(data)
  	}
 -	h := New224()
--	h.Write(data)
--	var sum [Size224]byte
--	h.Sum(sum[:0])
--	return sum
-+	return sha256.Sum224(data)
+ 	var sum [Size224]byte
+-	subtle.WithDataIndependentTiming(func() {
+-		h.Write(data)
+-		h.Sum(sum[:0])
+-	})
++	subtle.WithDataIndependentTiming(func() { sum = sha256.Sum224(data) })
+ 	return sum
  }
 diff --git a/src/crypto/sha256/sha256_test.go b/src/crypto/sha256/sha256_test.go
-index a18a536ba2896f..7cd0da8cad4727 100644
+index a18a536ba2896f8d58d715f0d81473bbd969c1e4..86c598f2bd17dd4cdf955d57bb47072a1a9f687c 100644
 --- a/src/crypto/sha256/sha256_test.go
 +++ b/src/crypto/sha256/sha256_test.go
 @@ -10,10 +10,15 @@ import (
@@ -2887,22 +3054,6 @@ index a18a536ba2896f..7cd0da8cad4727 100644
  	}
  }
  
-@@ -404,13 +430,13 @@ func TestExtraMethods(t *testing.T) {
- 	t.Run("SHA-224", func(t *testing.T) {
- 		cryptotest.TestAllImplementations(t, "sha256", func(t *testing.T) {
- 			h := maybeCloner(New224())
--			cryptotest.NoExtraMethods(t, h, "MarshalBinary", "UnmarshalBinary", "AppendBinary")
-+			cryptotest.NoExtraMethods(t, &h, "MarshalBinary", "UnmarshalBinary", "AppendBinary", "WriteByte", "WriteString", "Clone")
- 		})
- 	})
- 	t.Run("SHA-256", func(t *testing.T) {
- 		cryptotest.TestAllImplementations(t, "sha256", func(t *testing.T) {
- 			h := maybeCloner(New())
--			cryptotest.NoExtraMethods(t, h, "MarshalBinary", "UnmarshalBinary", "AppendBinary")
-+			cryptotest.NoExtraMethods(t, &h, "MarshalBinary", "UnmarshalBinary", "AppendBinary", "WriteByte", "WriteString", "Clone")
- 		})
- 	})
- }
 @@ -481,7 +507,11 @@ func TestAllocatonsWithTypeAsserts(t *testing.T) {
  		marshaled, _ = h.(encoding.BinaryAppender).AppendBinary(marshaled[:0])
  		h.(encoding.BinaryUnmarshaler).UnmarshalBinary(marshaled)
@@ -2918,80 +3069,89 @@ index a18a536ba2896f..7cd0da8cad4727 100644
  	}
  }
 diff --git a/src/crypto/sha3/sha3.go b/src/crypto/sha3/sha3.go
-index f7c5549ddd113c..529ecd6ae9588a 100644
+index 4c46d98e61cb0e3f1c3ae9168be2bb8ea989b44f..5fb91b5e0f62efc0bf9ee85fd659d9179a4f64d4 100644
 --- a/src/crypto/sha3/sha3.go
 +++ b/src/crypto/sha3/sha3.go
-@@ -8,9 +8,10 @@ package sha3
+@@ -8,10 +8,11 @@ package sha3
  
  import (
  	"crypto"
 -	"crypto/internal/fips140/sha3"
+ 	"crypto/internal/fips140hash"
+ 	"crypto/subtle"
  	"hash"
- 	_ "unsafe"
 +
 +	"github.com/microsoft/go/cryptobackend/sha3"
  )
  
  func init() {
-@@ -22,38 +23,22 @@ func init() {
+@@ -19,57 +20,34 @@ func init() {
+ 	crypto.RegisterHash(crypto.SHA3_256, func() hash.Hash { return New256() })
+ 	crypto.RegisterHash(crypto.SHA3_384, func() hash.Hash { return New384() })
+ 	crypto.RegisterHash(crypto.SHA3_512, func() hash.Hash { return New512() })
+-	fips140hash.RegisterSHA3Unwrap(func(h hash.Hash) (hash.Hash, bool) {
+-		s, ok := h.(*SHA3)
+-		if !ok {
+-			return nil, false
+-		}
+-		s.init()
+-		return &s.s, true
+-	})
++	fips140hash.RegisterUnwrap(func(s *SHA3) hash.Hash { return sha3.Unwrap(&s.s) })
+ }
  
  // Sum224 returns the SHA3-224 hash of data.
  func Sum224(data []byte) [28]byte {
--	var out [28]byte
--	h := sha3.New224()
--	h.Write(data)
--	h.Sum(out[:0])
--	return out
-+	return sha3.Sum224(data)
+ 	var out [28]byte
+-	subtle.WithDataIndependentTiming(func() {
+-		h := sha3.New224()
+-		h.Write(data)
+-		h.Sum(out[:0])
+-	})
++	subtle.WithDataIndependentTiming(func() { out = sha3.Sum224(data) })
+ 	return out
  }
  
  // Sum256 returns the SHA3-256 hash of data.
  func Sum256(data []byte) [32]byte {
--	var out [32]byte
--	h := sha3.New256()
--	h.Write(data)
--	h.Sum(out[:0])
--	return out
-+	return sha3.Sum256(data)
+ 	var out [32]byte
+-	subtle.WithDataIndependentTiming(func() {
+-		h := sha3.New256()
+-		h.Write(data)
+-		h.Sum(out[:0])
+-	})
++	subtle.WithDataIndependentTiming(func() { out = sha3.Sum256(data) })
+ 	return out
  }
  
  // Sum384 returns the SHA3-384 hash of data.
  func Sum384(data []byte) [48]byte {
--	var out [48]byte
--	h := sha3.New384()
--	h.Write(data)
--	h.Sum(out[:0])
--	return out
-+	return sha3.Sum384(data)
+ 	var out [48]byte
+-	subtle.WithDataIndependentTiming(func() {
+-		h := sha3.New384()
+-		h.Write(data)
+-		h.Sum(out[:0])
+-	})
++	subtle.WithDataIndependentTiming(func() { out = sha3.Sum384(data) })
+ 	return out
  }
  
  // Sum512 returns the SHA3-512 hash of data.
  func Sum512(data []byte) [64]byte {
--	var out [64]byte
--	h := sha3.New512()
--	h.Write(data)
--	h.Sum(out[:0])
--	return out
-+	return sha3.Sum512(data)
+ 	var out [64]byte
+-	subtle.WithDataIndependentTiming(func() {
+-		h := sha3.New512()
+-		h.Write(data)
+-		h.Sum(out[:0])
+-	})
++	subtle.WithDataIndependentTiming(func() { out = sha3.Sum512(data) })
+ 	return out
  }
  
- // SumSHAKE128 applies the SHAKE128 extendable output function to data and
-@@ -103,9 +88,9 @@ type SHA3 struct {
- }
- 
- //go:linkname fips140hash_sha3Unwrap crypto/internal/fips140hash.sha3Unwrap
--func fips140hash_sha3Unwrap(s *SHA3) *sha3.Digest {
-+func fips140hash_sha3Unwrap(s *SHA3) hash.Hash {
- 	s.init()
--	return &s.s
-+	return sha3.Unwrap(&s.s)
- }
- 
- // New224 creates a new SHA3-224 hash.
-@@ -185,6 +170,11 @@ func (s *SHA3) UnmarshalBinary(data []byte) error {
+@@ -203,6 +181,11 @@ func (s *SHA3) UnmarshalBinary(data []byte) error {
  // Clone implements [hash.Cloner].
- func (d *SHA3) Clone() (hash.Cloner, error) {
- 	r := *d
+ func (s *SHA3) Clone() (hash.Cloner, error) {
+ 	r := *s
 +	cloned, err := r.s.Clone()
 +	if err != nil {
 +		return nil, err
@@ -3001,17 +3161,19 @@ index f7c5549ddd113c..529ecd6ae9588a 100644
  }
  
 diff --git a/src/crypto/sha3/sha3_test.go b/src/crypto/sha3/sha3_test.go
-index 3973e0afd1b935..356e207a8f7824 100644
+index 6a725b5b11afabbfe73af4efc351a3a3c2a85d53..435c28a08446b50ab4dafa8d16fa14584df2b18c 100644
 --- a/src/crypto/sha3/sha3_test.go
 +++ b/src/crypto/sha3/sha3_test.go
-@@ -9,11 +9,15 @@ import (
- 	"crypto/internal/cryptotest"
+@@ -10,6 +10,7 @@ import (
+ 	fips140sha3 "crypto/internal/fips140/sha3"
  	. "crypto/sha3"
  	"encoding/hex"
 +	"errors"
+ 	"fmt"
  	"hash"
  	"io"
- 	"math/rand"
+@@ -17,6 +18,9 @@ import (
+ 	mathrand "math/rand/v2"
  	"strings"
  	"testing"
 +
@@ -3020,7 +3182,7 @@ index 3973e0afd1b935..356e207a8f7824 100644
  )
  
  const testString = "brekeccakkeccak koax koax"
-@@ -225,6 +229,16 @@ var sinkSHA3 byte
+@@ -228,6 +232,16 @@ var sinkSHA3 byte
  
  func TestAllocations(t *testing.T) {
  	cryptotest.SkipTestAllocations(t)
@@ -3037,7 +3199,7 @@ index 3973e0afd1b935..356e207a8f7824 100644
  	t.Run("New", func(t *testing.T) {
  		if allocs := testing.AllocsPerRun(10, func() {
  			h := New256()
-@@ -233,8 +247,8 @@ func TestAllocations(t *testing.T) {
+@@ -236,8 +250,8 @@ func TestAllocations(t *testing.T) {
  			out := make([]byte, 0, 32)
  			out = h.Sum(out)
  			sinkSHA3 ^= out[0]
@@ -3048,7 +3210,7 @@ index 3973e0afd1b935..356e207a8f7824 100644
  		}
  	})
  	t.Run("NewSHAKE", func(t *testing.T) {
-@@ -245,8 +259,8 @@ func TestAllocations(t *testing.T) {
+@@ -248,8 +262,8 @@ func TestAllocations(t *testing.T) {
  			out := make([]byte, 32)
  			h.Read(out)
  			sinkSHA3 ^= out[0]
@@ -3059,7 +3221,7 @@ index 3973e0afd1b935..356e207a8f7824 100644
  		}
  	})
  	t.Run("Sum", func(t *testing.T) {
-@@ -263,8 +277,8 @@ func TestAllocations(t *testing.T) {
+@@ -266,8 +280,8 @@ func TestAllocations(t *testing.T) {
  			b := []byte("ABC")
  			out := SumSHAKE128(b, 10)
  			sinkSHA3 ^= out[0]
@@ -3069,8 +3231,8 @@ index 3973e0afd1b935..356e207a8f7824 100644
 +			t.Errorf("expected at most %0.1f allocations, got %0.1f", expectedSHAKEAllocations, allocs)
  		}
  	})
- }
-@@ -413,6 +427,9 @@ func testMarshalUnmarshal(t *testing.T, h *SHA3) {
+ 	t.Run("ReadMulti", func(t *testing.T) {
+@@ -438,6 +452,9 @@ func testMarshalUnmarshal(t *testing.T, h *SHA3) {
  	h.Write(buf[:n])
  	b, err := h.MarshalBinary()
  	if err != nil {
@@ -3080,7 +3242,7 @@ index 3973e0afd1b935..356e207a8f7824 100644
  		t.Errorf("MarshalBinary: %v", err)
  	}
  	h.Write(bytes.Repeat([]byte{0}, 200))
-@@ -438,6 +455,9 @@ func testMarshalUnmarshalSHAKE(t *testing.T, h *SHAKE) {
+@@ -463,6 +480,9 @@ func testMarshalUnmarshalSHAKE(t *testing.T, h *SHAKE) {
  	h.Write(buf[:n])
  	b, err := h.MarshalBinary()
  	if err != nil {
@@ -3091,66 +3253,74 @@ index 3973e0afd1b935..356e207a8f7824 100644
  	}
  	h.Write(bytes.Repeat([]byte{0}, 200))
 diff --git a/src/crypto/sha512/sha512.go b/src/crypto/sha512/sha512.go
-index 1435eac1f5b5dc..0d0fbabb2eb42e 100644
+index ce28922d986403538e899ccab4905f0e16a06f92..92ff5f3a46b20cfbf3deb115f18663c88580dc39 100644
 --- a/src/crypto/sha512/sha512.go
 +++ b/src/crypto/sha512/sha512.go
-@@ -13,8 +13,9 @@ package sha512
+@@ -13,9 +13,10 @@ package sha512
  import (
  	"crypto"
  	"crypto/internal/boring"
 -	"crypto/internal/fips140/sha512"
+ 	"crypto/subtle"
  	"hash"
 +
 +	"github.com/microsoft/go/cryptobackend/sha512"
  )
  
  func init() {
-@@ -85,11 +86,7 @@ func Sum512(data []byte) [Size]byte {
+@@ -86,12 +87,8 @@ func Sum512(data []byte) [Size]byte {
  	if boring.Enabled {
  		return boring.SHA512(data)
  	}
 -	h := New()
--	h.Write(data)
--	var sum [Size]byte
--	h.Sum(sum[:0])
--	return sum
-+	return sha512.Sum512(data)
+ 	var sum [Size]byte
+-	subtle.WithDataIndependentTiming(func() {
+-		h.Write(data)
+-		h.Sum(sum[:0])
+-	})
++	subtle.WithDataIndependentTiming(func() { sum = sha512.Sum512(data) })
+ 	return sum
  }
  
- // Sum384 returns the SHA384 checksum of the data.
-@@ -97,27 +94,15 @@ func Sum384(data []byte) [Size384]byte {
+@@ -100,33 +97,21 @@ func Sum384(data []byte) [Size384]byte {
  	if boring.Enabled {
  		return boring.SHA384(data)
  	}
 -	h := New384()
--	h.Write(data)
--	var sum [Size384]byte
--	h.Sum(sum[:0])
--	return sum
-+	return sha512.Sum384(data)
+ 	var sum [Size384]byte
+-	subtle.WithDataIndependentTiming(func() {
+-		h.Write(data)
+-		h.Sum(sum[:0])
+-	})
++	subtle.WithDataIndependentTiming(func() { sum = sha512.Sum384(data) })
+ 	return sum
  }
  
  // Sum512_224 returns the Sum512/224 checksum of the data.
  func Sum512_224(data []byte) [Size224]byte {
 -	h := New512_224()
--	h.Write(data)
--	var sum [Size224]byte
--	h.Sum(sum[:0])
--	return sum
-+	return sha512.Sum512_224(data)
+ 	var sum [Size224]byte
+-	subtle.WithDataIndependentTiming(func() {
+-		h.Write(data)
+-		h.Sum(sum[:0])
+-	})
++	subtle.WithDataIndependentTiming(func() { sum = sha512.Sum512_224(data) })
+ 	return sum
  }
  
  // Sum512_256 returns the Sum512/256 checksum of the data.
  func Sum512_256(data []byte) [Size256]byte {
 -	h := New512_256()
--	h.Write(data)
--	var sum [Size256]byte
--	h.Sum(sum[:0])
--	return sum
-+	return sha512.Sum512_256(data)
+ 	var sum [Size256]byte
+-	subtle.WithDataIndependentTiming(func() {
+-		h.Write(data)
+-		h.Sum(sum[:0])
+-	})
++	subtle.WithDataIndependentTiming(func() { sum = sha512.Sum512_256(data) })
+ 	return sum
  }
 diff --git a/src/crypto/sha512/sha512_test.go b/src/crypto/sha512/sha512_test.go
-index 214b8686db9ffe..a399c8aec3221c 100644
+index 214b8686db9ffe31b1c3ba050069f8da511a114e..a9144f4876fee34999f59684016494a6d8c3b294 100644
 --- a/src/crypto/sha512/sha512_test.go
 +++ b/src/crypto/sha512/sha512_test.go
 @@ -11,6 +11,7 @@ import (
@@ -3231,39 +3401,9 @@ index 214b8686db9ffe..a399c8aec3221c 100644
  	}
  }
  
-@@ -970,25 +991,25 @@ func TestExtraMethods(t *testing.T) {
- 	t.Run("SHA-384", func(t *testing.T) {
- 		cryptotest.TestAllImplementations(t, "sha512", func(t *testing.T) {
- 			h := maybeCloner(New384())
--			cryptotest.NoExtraMethods(t, h, "MarshalBinary", "UnmarshalBinary", "AppendBinary")
-+			cryptotest.NoExtraMethods(t, &h, "MarshalBinary", "UnmarshalBinary", "AppendBinary", "WriteByte", "WriteString", "Clone")
- 		})
- 	})
- 	t.Run("SHA-512/224", func(t *testing.T) {
- 		cryptotest.TestAllImplementations(t, "sha512", func(t *testing.T) {
- 			h := maybeCloner(New512_224())
--			cryptotest.NoExtraMethods(t, h, "MarshalBinary", "UnmarshalBinary", "AppendBinary")
-+			cryptotest.NoExtraMethods(t, &h, "MarshalBinary", "UnmarshalBinary", "AppendBinary", "WriteByte", "WriteString", "Clone")
- 		})
- 	})
- 	t.Run("SHA-512/256", func(t *testing.T) {
- 		cryptotest.TestAllImplementations(t, "sha512", func(t *testing.T) {
- 			h := maybeCloner(New512_256())
--			cryptotest.NoExtraMethods(t, h, "MarshalBinary", "UnmarshalBinary", "AppendBinary")
-+			cryptotest.NoExtraMethods(t, &h, "MarshalBinary", "UnmarshalBinary", "AppendBinary", "WriteByte", "WriteString", "Clone")
- 		})
- 	})
- 	t.Run("SHA-512", func(t *testing.T) {
- 		cryptotest.TestAllImplementations(t, "sha512", func(t *testing.T) {
- 			h := maybeCloner(New())
--			cryptotest.NoExtraMethods(t, h, "MarshalBinary", "UnmarshalBinary", "AppendBinary")
-+			cryptotest.NoExtraMethods(t, &h, "MarshalBinary", "UnmarshalBinary", "AppendBinary", "WriteByte", "WriteString", "Clone")
- 		})
- 	})
- }
 diff --git a/src/crypto/systemcrypto_nocgo_freebsd.go b/src/crypto/systemcrypto_nocgo_freebsd.go
 new file mode 100644
-index 00000000000000..8f96d3a08cc0ee
+index 0000000000000000000000000000000000000000..8f96d3a08cc0eec97972f15f17f9cd784d90de3d
 --- /dev/null
 +++ b/src/crypto/systemcrypto_nocgo_freebsd.go
 @@ -0,0 +1,17 @@
@@ -3286,7 +3426,7 @@ index 00000000000000..8f96d3a08cc0ee
 +}
 diff --git a/src/crypto/systemcrypto_nocgo_linux.go b/src/crypto/systemcrypto_nocgo_linux.go
 new file mode 100644
-index 00000000000000..b3a50c0aae95af
+index 0000000000000000000000000000000000000000..b3a50c0aae95af2011d0ddd5f147f7d7044141b4
 --- /dev/null
 +++ b/src/crypto/systemcrypto_nocgo_linux.go
 @@ -0,0 +1,18 @@
@@ -3309,7 +3449,7 @@ index 00000000000000..b3a50c0aae95af
 +	`
 +}
 diff --git a/src/crypto/tls/bogo_shim_test.go b/src/crypto/tls/bogo_shim_test.go
-index 8825409912a99e..5ef832a3a160f8 100644
+index d7d1119c9a5639bd8039e36621b21bb1eb4f8b0c..d7132f4375ff6b02ef1d2c9698c577c4b49fe55a 100644
 --- a/src/crypto/tls/bogo_shim_test.go
 +++ b/src/crypto/tls/bogo_shim_test.go
 @@ -16,6 +16,7 @@ import (
@@ -3320,7 +3460,7 @@ index 8825409912a99e..5ef832a3a160f8 100644
  	"internal/testenv"
  	"io"
  	"log"
-@@ -639,6 +640,9 @@ func TestBogoSuite(t *testing.T) {
+@@ -659,6 +660,9 @@ func TestBogoSuite(t *testing.T) {
  // FIPS mode is enabled in the shim via GODEBUG, which the runner passes
  // through to the shim processes it spawns.
  func TestBogoSuiteFIPSEMS(t *testing.T) {
@@ -3330,20 +3470,8 @@ index 8825409912a99e..5ef832a3a160f8 100644
  	for _, tc := range []struct {
  		name    string
  		godebug string
-@@ -760,6 +764,11 @@ func runBogoSuite(t *testing.T, filter string, extraEnv []string) bogoResults {
- 	// The runner needs ML-DSA, which is unavailable in older FIPS modules.
- 	// This only changes the runner build, not the prebuilt shim's FIPS module or mode.
- 	cmd.Env = append(cmd.Environ(), "GOFIPS140=off")
-+	// The runner copies hash state using encoding.BinaryMarshaler, which is not
-+	// supported by every system crypto backend. The shim is already built.
-+	if extraEnv == nil {
-+		cmd.Env = append(cmd.Env, "MS_GO_NOSYSTEMCRYPTO=1")
-+	}
- 	cmd.Env = append(cmd.Env, extraEnv...)
- 	out, err := cmd.CombinedOutput()
- 	// NOTE: we don't immediately check the error, because the failure could be either because
 diff --git a/src/crypto/tls/certificates_generator_test.go b/src/crypto/tls/certificates_generator_test.go
-index a590d5c2fd67cc..a0e88db5904062 100644
+index a590d5c2fd67cc21071b33e0e8d015b04c4622e4..a0e88db59040624a99d9910d8f7fd673a3ca1f8e 100644
 --- a/src/crypto/tls/certificates_generator_test.go
 +++ b/src/crypto/tls/certificates_generator_test.go
 @@ -21,6 +21,7 @@ import (
@@ -3365,7 +3493,7 @@ index a590d5c2fd67cc..a0e88db5904062 100644
  	// The RSA key generation algorithm changed after Go 1.26.0.
  	icryptotest.MustMinimumFIPS140ModuleVersion(t, "v1.28.0")
 diff --git a/src/crypto/tls/cipher_suites.go b/src/crypto/tls/cipher_suites.go
-index 1952be64fa952c..2b582182e565f7 100644
+index faa3156ebab1659e514921848722b3b6725215f4..2680acfafd9227dc8b960df708ac26a75e61e296 100644
 --- a/src/crypto/tls/cipher_suites.go
 +++ b/src/crypto/tls/cipher_suites.go
 @@ -11,8 +11,6 @@ import (
@@ -3377,36 +3505,37 @@ index 1952be64fa952c..2b582182e565f7 100644
  	"crypto/rc4"
  	"crypto/sha1"
  	"crypto/sha256"
-@@ -23,7 +21,8 @@ import (
+@@ -24,7 +22,9 @@ import (
  	"runtime"
  	_ "unsafe" // for linkname
  
 -	"golang.org/x/crypto/chacha20poly1305"
++	fipsaes "github.com/microsoft/go/cryptobackend/aes"
 +	"github.com/microsoft/go/cryptobackend/aes/gcm"
 +	"github.com/microsoft/go/cryptobackend/chacha20poly1305"
  )
  
  // CipherSuite is a TLS cipher suite. Note that most functions in this package
-@@ -519,7 +518,7 @@ func aeadAESGCM(key, noncePrefix []byte) aead {
- 		aead, err = boring.NewGCMTLS(aes)
+@@ -536,7 +536,7 @@ func aeadAESGCM(key, noncePrefix []byte) aead {
  	} else {
  		boring.Unreachable()
--		aead, err = gcm.NewGCMForTLS12(aes.(*fipsaes.Block))
-+		aead, err = gcm.NewGCMForTLS12(aes)
- 	}
- 	if err != nil {
- 		panic(err)
-@@ -553,7 +552,7 @@ func aeadAESGCMTLS13(key, nonceMask []byte) aead {
- 		aead, err = boring.NewGCMTLS13(aes)
+ 		subtle.WithDataIndependentTiming(func() {
+-			var block *fipsaes.Block
++			var block cipher.Block
+ 			block, err = fipsaes.New(key)
+ 			if err != nil {
+ 				return
+@@ -581,7 +581,7 @@ func aeadAESGCMTLS13(key, nonceMask []byte) aead {
  	} else {
  		boring.Unreachable()
--		aead, err = gcm.NewGCMForTLS13(aes.(*fipsaes.Block))
-+		aead, err = gcm.NewGCMForTLS13(aes)
- 	}
- 	if err != nil {
- 		panic(err)
+ 		subtle.WithDataIndependentTiming(func() {
+-			var block *fipsaes.Block
++			var block cipher.Block
+ 			block, err = fipsaes.New(key)
+ 			if err != nil {
+ 				return
 diff --git a/src/crypto/tls/fipsonly/fipsonly.go b/src/crypto/tls/fipsonly/fipsonly.go
-index e702f44e986746..e506a0d8841237 100644
+index e702f44e986746b1bd2d72b419c45d933037345c..e506a0d8841237f7a22996edcdb1d07208599f3d 100644
 --- a/src/crypto/tls/fipsonly/fipsonly.go
 +++ b/src/crypto/tls/fipsonly/fipsonly.go
 @@ -2,7 +2,7 @@
@@ -3419,7 +3548,7 @@ index e702f44e986746..e506a0d8841237 100644
  // Package fipsonly restricts all TLS configuration to FIPS-approved settings.
  //
 diff --git a/src/crypto/tls/fipsonly/fipsonly_test.go b/src/crypto/tls/fipsonly/fipsonly_test.go
-index 027bc22c33c921..eba08da985f832 100644
+index f6b0b361655cf9180bf863a8beb1d344053d4f5f..f09b5fa102d653ca4e9cd0cde0c68272f33b87ba 100644
 --- a/src/crypto/tls/fipsonly/fipsonly_test.go
 +++ b/src/crypto/tls/fipsonly/fipsonly_test.go
 @@ -2,7 +2,7 @@
@@ -3432,7 +3561,7 @@ index 027bc22c33c921..eba08da985f832 100644
  package fipsonly
  
 diff --git a/src/crypto/tls/handshake_client.go b/src/crypto/tls/handshake_client.go
-index 8bdef57bb42463..ae1239f632380e 100644
+index 0b6a708c576cc11daf4389359275982c87724c90..08193fa9d2eade6ea145682ea47dd8f8ab45b3f4 100644
 --- a/src/crypto/tls/handshake_client.go
 +++ b/src/crypto/tls/handshake_client.go
 @@ -11,7 +11,6 @@ import (
@@ -3443,7 +3572,7 @@ index 8bdef57bb42463..ae1239f632380e 100644
  	"crypto/mldsa"
  	"crypto/rsa"
  	"crypto/subtle"
-@@ -27,6 +26,8 @@ import (
+@@ -26,6 +25,8 @@ import (
  	"strconv"
  	"strings"
  	"time"
@@ -3452,7 +3581,7 @@ index 8bdef57bb42463..ae1239f632380e 100644
  )
  
  type clientHandshakeState struct {
-@@ -531,7 +532,20 @@ func (c *Conn) pickTLSVersion(serverHello *serverHelloMsg) error {
+@@ -599,7 +600,20 @@ func (c *Conn) pickTLSVersion(serverHello *serverHelloMsg) error {
  
  // Does the handshake, either a full one or resumes old session. Requires hs.c,
  // hs.hello, hs.serverHello, and, optionally, hs.session to be set.
@@ -3475,7 +3604,7 @@ index 8bdef57bb42463..ae1239f632380e 100644
  
  	// If we did not load a session (hs.session == nil), but we did set a
 diff --git a/src/crypto/tls/handshake_client_tls13.go b/src/crypto/tls/handshake_client_tls13.go
-index f55150697d96f6..b4a89941749d99 100644
+index 990ae5f8e51be72e50c9891be58f9741239c0b91..7e253b0592e83ad494bb1b73a35a42ddeb882d00 100644
 --- a/src/crypto/tls/handshake_client_tls13.go
 +++ b/src/crypto/tls/handshake_client_tls13.go
 @@ -10,13 +10,14 @@ import (
@@ -3495,10 +3624,10 @@ index f55150697d96f6..b4a89941749d99 100644
  
  type clientHandshakeStateTLS13 struct {
 diff --git a/src/crypto/tls/handshake_server.go b/src/crypto/tls/handshake_server.go
-index 3991f212c1f8a1..0fb3cb69bc6581 100644
+index 7b6aeeb77f7067b4812357b4bf4b1eff8ebc51c4..312de44d09ffb54413d1f45e7fd7a421f1d0158f 100644
 --- a/src/crypto/tls/handshake_server.go
 +++ b/src/crypto/tls/handshake_server.go
-@@ -64,7 +64,20 @@ func (c *Conn) serverHandshake(ctx context.Context) error {
+@@ -63,7 +63,20 @@ func (c *Conn) serverHandshake(ctx context.Context) error {
  	return hs.handshake()
  }
  
@@ -3521,7 +3650,7 @@ index 3991f212c1f8a1..0fb3cb69bc6581 100644
  
  	if err := hs.processClientHello(); err != nil {
 diff --git a/src/crypto/tls/handshake_server_tls13.go b/src/crypto/tls/handshake_server_tls13.go
-index b5a7ea6ae4f1e5..5649f3f6845a28 100644
+index 733d6a09faab2716e280fca323cf872e07bcddc5..0aaba77684293273a003693d206270bc7f3054dd 100644
 --- a/src/crypto/tls/handshake_server_tls13.go
 +++ b/src/crypto/tls/handshake_server_tls13.go
 @@ -11,7 +11,6 @@ import (
@@ -3530,7 +3659,7 @@ index b5a7ea6ae4f1e5..5649f3f6845a28 100644
  	"crypto/hpke"
 -	"crypto/internal/fips140/tls13"
  	"crypto/rsa"
- 	"crypto/tls/internal/fips140tls"
+ 	"crypto/subtle"
  	"crypto/x509"
 @@ -23,6 +22,8 @@ import (
  	"slices"
@@ -3541,18 +3670,8 @@ index b5a7ea6ae4f1e5..5649f3f6845a28 100644
  )
  
  // maxClientPSKIdentities is the number of client PSK identities the server will
-@@ -453,9 +454,6 @@ func cloneHash(in hash.Hash, h crypto.Hash) hash.Hash {
- 		UnmarshalBinary(data []byte) error
- 	}
- 	marshaler, ok := in.(binaryMarshaler)
--	if !ok {
--		return nil
--	}
- 	state, err := marshaler.MarshalBinary()
- 	if err != nil {
- 		return nil
 diff --git a/src/crypto/tls/handshake_test.go b/src/crypto/tls/handshake_test.go
-index bb98b11126dd65..c50ebe43f74f46 100644
+index 049bf2014191f6fd2f2db646f06cf49d0294f27e..dfcac31a2c7d2faff33a872d22d6a87c41fba2a6 100644
 --- a/src/crypto/tls/handshake_test.go
 +++ b/src/crypto/tls/handshake_test.go
 @@ -8,7 +8,6 @@ import (
@@ -3573,15 +3692,16 @@ index bb98b11126dd65..c50ebe43f74f46 100644
  
  // TLS reference tests run a connection against a reference implementation
 diff --git a/src/crypto/tls/key_schedule.go b/src/crypto/tls/key_schedule.go
-index 652a6489b899d6..f25da189bf72c9 100644
+index 1e03b0ffbeeae950302caafef49c89419ac623b6..fe5ef43d2691b89d6dec6665737b953374777468 100644
 --- a/src/crypto/tls/key_schedule.go
 +++ b/src/crypto/tls/key_schedule.go
-@@ -9,11 +9,12 @@ import (
+@@ -9,12 +9,13 @@ import (
  	"crypto/ecdh"
  	"crypto/fips140"
  	"crypto/hmac"
 -	"crypto/internal/fips140/tls13"
  	"crypto/mlkem"
+ 	"crypto/subtle"
  	"errors"
  	"hash"
  	"io"
@@ -3591,7 +3711,7 @@ index 652a6489b899d6..f25da189bf72c9 100644
  
  // This file contains the functions necessary to compute the TLS 1.3 key
 diff --git a/src/crypto/tls/prf.go b/src/crypto/tls/prf.go
-index bc59300f41c762..698bc79a80aead 100644
+index 06151332fe3260594f2bdab9f8885462caa81a22..1c63fb5b60edee1668627758bb84f1d81f0a485d 100644
 --- a/src/crypto/tls/prf.go
 +++ b/src/crypto/tls/prf.go
 @@ -8,6 +8,7 @@ import (
@@ -3602,7 +3722,7 @@ index bc59300f41c762..698bc79a80aead 100644
  	"crypto/md5"
  	"crypto/sha1"
  	"crypto/sha256"
-@@ -15,6 +16,8 @@ import (
+@@ -16,6 +17,8 @@ import (
  	"errors"
  	"fmt"
  	"hash"
@@ -3611,7 +3731,7 @@ index bc59300f41c762..698bc79a80aead 100644
  )
  
  type prfFunc func(secret []byte, label string, seed []byte, keyLen int) []byte
-@@ -47,6 +50,16 @@ func pHash(result, secret, seed []byte, hash func() hash.Hash) {
+@@ -48,6 +51,16 @@ func pHash(result, secret, seed []byte, hash func() hash.Hash) {
  	}
  }
  
@@ -3628,24 +3748,26 @@ index bc59300f41c762..698bc79a80aead 100644
  // prf10 implements the TLS 1.0 pseudo-random function, as defined in RFC 2246, Section 5.
  func prf10(secret []byte, label string, seed []byte, keyLen int) []byte {
  	result := make([]byte, keyLen)
-@@ -72,7 +85,11 @@ func prf10(secret []byte, label string, seed []byte, keyLen int) []byte {
- // prf12 implements the TLS 1.2 pseudo-random function, as defined in RFC 5246, Section 5.
+@@ -74,7 +87,13 @@ func prf10(secret []byte, label string, seed []byte, keyLen int) []byte {
  func prf12(hashFunc func() hash.Hash) prfFunc {
  	return func(secret []byte, label string, seed []byte, keyLen int) []byte {
--		return tls12.PRF(hashFunc, secret, label, seed, keyLen)
-+		result, err := btls12.PRF(fips140hash.UnwrapNew(hashFunc), secret, label, seed, keyLen)
+ 		var res []byte
+-		subtle.WithDataIndependentTiming(func() { res = tls12.PRF(hashFunc, secret, label, seed, keyLen) })
++		var err error
++		subtle.WithDataIndependentTiming(func() {
++			res, err = btls12.PRF(fips140hash.UnwrapNew(hashFunc), secret, label, seed, keyLen)
++		})
 +		if err != nil {
 +			panic(boringPRFError{fmt.Errorf("crypto/tls: prf12: %v", err)})
 +		}
-+		return result
+ 		return res
  	}
  }
- 
 diff --git a/src/crypto/x509/verify_test.go b/src/crypto/x509/verify_test.go
-index 198692f5aaa6e5..5c1a31f1c09f3b 100644
+index 066be71475bb8bc08ad99c46404ae068ecdf95a7..8a17e3801a53eca885797513b03f0e543d3add17 100644
 --- a/src/crypto/x509/verify_test.go
 +++ b/src/crypto/x509/verify_test.go
-@@ -3127,7 +3127,7 @@ func dsaSelfSignedCNX(t *testing.T) []byte {
+@@ -3157,7 +3157,7 @@ func dsaSelfSignedCNX(t *testing.T) []byte {
  	t.Helper()
  	var params dsa.Parameters
  	if err := dsa.GenerateParameters(&params, rand.Reader, dsa.L1024N160); err != nil {
@@ -3655,22 +3777,22 @@ index 198692f5aaa6e5..5c1a31f1c09f3b 100644
  
  	var dsaPriv dsa.PrivateKey
 diff --git a/src/go/build/deps_test.go b/src/go/build/deps_test.go
-index 926a533c9c1fb8..9b8ae5131f3735 100644
+index 7adf0a28a724c203ebf2a8b5d305aa23e80918a2..364a987b44dc3728d116ca47eb947ba6daf56366 100644
 --- a/src/go/build/deps_test.go
 +++ b/src/go/build/deps_test.go
-@@ -377,8 +377,10 @@ var depsRules = `
+@@ -380,8 +380,10 @@ var depsRules = `
  	math/big, go/token
  	< go/constant;
  
--	FMT, internal/goexperiment
-+	FMT, internal/goexperiment, internal/platform
+-	FMT, internal/goexperiment, golang.org/x/sys/cpu
++	FMT, internal/goexperiment, internal/platform, golang.org/x/sys/cpu
  	< internal/buildcfg;
 +	internal/buildcfg
 +	< internal/systemcrypto;
  
  	# The vast majority of standard library packages should not be resorting to regexp.
  	# go/types is a good chokepoint. It shouldn't use regexp, nor should anything
-@@ -543,7 +545,7 @@ var depsRules = `
+@@ -550,7 +552,7 @@ var depsRules = `
  	< crypto/internal/fips140/edwards25519
  	< crypto/internal/fips140/ed25519
  	< crypto/internal/fips140/rsa
@@ -3679,11 +3801,10 @@ index 926a533c9c1fb8..9b8ae5131f3735 100644
  
  	crypto !< FIPS;
  
-@@ -563,10 +565,27 @@ var depsRules = `
+@@ -570,6 +572,30 @@ var depsRules = `
  	< github.com/microsoft/go-crypto-winnative/internal/sysdll
  	< github.com/microsoft/go-crypto-winnative/internal/bcrypt;
  
--	FIPS, internal/godebug, embed
 +	github.com/microsoft/go-crypto-openssl/osslsetup
 +	< github.com/microsoft/go/cryptobackend/internal/opensslsetup;
 +
@@ -3696,20 +3817,22 @@ index 926a533c9c1fb8..9b8ae5131f3735 100644
 +	github.com/microsoft/go/cryptobackend/fips140
 +	< crypto/fips140;
 +
-+	FIPS, internal/godebug, embed,
-+	crypto/fips140
- 	< crypto/internal/fips140only
- 	< crypto
--	< crypto/subtle
++	hash < crypto/internal/fips140hash;
++
++	FIPS, embed, crypto/fips140, crypto/internal/fips140hash
++	< crypto/internal/fips140only
++	< crypto
 +	< crypto/subtle;
 +
 +	NONE < github.com/microsoft/go/cryptobackend/cipher;
 +
 +	crypto/subtle, github.com/microsoft/go/cryptobackend/cipher
- 	< crypto/cipher;
- 
++	< crypto/cipher;
++
  	crypto, crypto/subtle, hash, crypto/cipher,
-@@ -583,6 +602,39 @@ var depsRules = `
+ 	github.com/microsoft/go-crypto-openssl/osslsetup
+ 	< github.com/microsoft/go-crypto-openssl/openssl;
+@@ -584,16 +610,45 @@ var depsRules = `
  	github.com/microsoft/go-crypto-winnative/internal/bcrypt
  	< github.com/microsoft/go-crypto-winnative/cng;
  
@@ -3749,18 +3872,19 @@ index 926a533c9c1fb8..9b8ae5131f3735 100644
  	FIPS, internal/godebug, embed,
  	crypto/internal/boring/sig,
  	crypto/internal/boring/syso,
-@@ -590,7 +642,9 @@ var depsRules = `
- 	crypto/internal/fips140only,
- 	crypto,
- 	crypto/subtle,
--	crypto/cipher
-+	crypto/cipher,
-+	github.com/microsoft/go/cryptobackend,
+-	crypto/internal/boring/bcache
+-	< crypto/internal/fips140hash
+-	< crypto/internal/fips140only
+-	< crypto
+-	< crypto/subtle
++	crypto/internal/boring/bcache,
 +	CRYPTOBACKEND
  	< crypto/sha3
- 	< crypto/internal/fips140hash
+-	< crypto/cipher
  	< crypto/internal/boring
-@@ -605,15 +659,15 @@ var depsRules = `
+ 	< crypto/boring
+ 	< crypto/internal/rand
+@@ -606,15 +661,15 @@ var depsRules = `
  	  crypto/sha512,
  	  crypto/hmac,
  	  crypto/hkdf,
@@ -3780,7 +3904,7 @@ index 926a533c9c1fb8..9b8ae5131f3735 100644
  	CGO, fmt, net !< CRYPTO;
  
  	# CRYPTO-MATH is crypto that exposes math/big APIs - no cgo, net; fmt now ok.
-@@ -622,15 +676,33 @@ var depsRules = `
+@@ -623,15 +678,33 @@ var depsRules = `
  	math/big, github.com/microsoft/go-crypto-darwin/xcrypto < github.com/microsoft/go-crypto-darwin/bbig;
  	math/big, github.com/microsoft/go-crypto-winnative/cng < github.com/microsoft/go-crypto-winnative/cng/bbig;
  
@@ -3817,7 +3941,7 @@ index 926a533c9c1fb8..9b8ae5131f3735 100644
  	< crypto/ecdsa
  	< CRYPTO-MATH;
  
-@@ -658,13 +730,15 @@ var depsRules = `
+@@ -659,13 +732,15 @@ var depsRules = `
  	< golang.org/x/crypto/internal/subtle
  	< golang.org/x/crypto/chacha20
  	< golang.org/x/crypto/internal/poly1305
@@ -3837,7 +3961,7 @@ index 926a533c9c1fb8..9b8ae5131f3735 100644
  	< crypto/x509/pkix
  	< crypto/x509
 diff --git a/src/hash/example_test.go b/src/hash/example_test.go
-index f07b9aaa2c4898..b380537215634d 100644
+index f07b9aaa2c4898b5765ba66da0faf6cf48fa4e42..b380537215634df9ff686850a9c58b224eeb10be 100644
 --- a/src/hash/example_test.go
 +++ b/src/hash/example_test.go
 @@ -2,6 +2,8 @@
@@ -3850,7 +3974,7 @@ index f07b9aaa2c4898..b380537215634d 100644
  
  import (
 diff --git a/src/hash/marshal_test.go b/src/hash/marshal_test.go
-index 3091f7a67acede..fa3f0fd82cfd30 100644
+index 3091f7a67acedeaf72fd3851cf295c1e7bd88e8f..fa3f0fd82cfd30069756b0a41e3f909763a8bde6 100644
 --- a/src/hash/marshal_test.go
 +++ b/src/hash/marshal_test.go
 @@ -16,6 +16,7 @@ import (
@@ -3872,10 +3996,10 @@ index 3091f7a67acede..fa3f0fd82cfd30 100644
  			}
  			if !bytes.Equal(enc, tt.golden) {
 diff --git a/src/internal/buildcfg/cfg.go b/src/internal/buildcfg/cfg.go
-index 3ebd93058886fa..227b9f0144f2a2 100644
+index fc93b07016ff76647a37db079bd555b7e4f35cad..4be72154eeb5a551b58335e5a504af69da8202d8 100644
 --- a/src/internal/buildcfg/cfg.go
 +++ b/src/internal/buildcfg/cfg.go
-@@ -45,6 +45,8 @@ var (
+@@ -47,6 +47,8 @@ var (
  	Version = version
  )
  
@@ -3885,20 +4009,19 @@ index 3ebd93058886fa..227b9f0144f2a2 100644
  var Error error
  
 diff --git a/src/internal/buildcfg/cfg_test.go b/src/internal/buildcfg/cfg_test.go
-index 34313cad82b2bb..a47171a592c9c8 100644
+index d3773bae3e332920559e4bbb43f4c2d654654e9b..802f2e4df938f038444a4bc97fcbd680dcd01d19 100644
 --- a/src/internal/buildcfg/cfg_test.go
 +++ b/src/internal/buildcfg/cfg_test.go
-@@ -6,6 +6,8 @@ package buildcfg
- 
- import (
+@@ -8,6 +8,7 @@ import (
  	"os"
+ 	"path/filepath"
+ 	"runtime"
 +	"slices"
-+	"strings"
+ 	"strings"
  	"testing"
  )
- 
-@@ -137,6 +139,53 @@ func TestGogoarchTags(t *testing.T) {
- 	GOARM64 = old_goarm64
+@@ -189,6 +190,53 @@ func TestParseGowasm(t *testing.T) {
+ 	}
  }
  
 +func TestSystemCryptoNotGoExperiment(t *testing.T) {
@@ -3952,7 +4075,7 @@ index 34313cad82b2bb..a47171a592c9c8 100644
  	"v1.0.0",
  	"v1.0.1",
 diff --git a/src/internal/buildcfg/exp.go b/src/internal/buildcfg/exp.go
-index 0ede05787de83f..ce3a0ee6a841c4 100644
+index d397ad063583e955f8d96c0215866cfd4b41948a..f102493e245d00c650d68297c2b5c1f49c2b501b 100644
 --- a/src/internal/buildcfg/exp.go
 +++ b/src/internal/buildcfg/exp.go
 @@ -10,12 +10,14 @@ import (
@@ -3970,7 +4093,7 @@ index 0ede05787de83f..ce3a0ee6a841c4 100644
  	baseline goexperiment.Flags
  }
  
-@@ -131,6 +133,23 @@ func ParseGOEXPERIMENT(goos, goarch, goexp string) (*ExperimentFlags, error) {
+@@ -143,6 +145,23 @@ func ParseGOEXPERIMENT(goos, goarch, goexp string) (*ExperimentFlags, error) {
  			if strings.HasPrefix(f, "no") {
  				f, val = f[2:], false
  			}
@@ -3994,9 +4117,9 @@ index 0ede05787de83f..ce3a0ee6a841c4 100644
  			set, ok := names[f]
  			if !ok {
  				return nil, fmt.Errorf("unknown GOEXPERIMENT %s", f)
-@@ -152,6 +171,9 @@ func ParseGOEXPERIMENT(goos, goarch, goexp string) (*ExperimentFlags, error) {
- 	if flags.RegabiArgs && !flags.RegabiWrappers {
- 		return nil, fmt.Errorf("GOEXPERIMENT regabiargs requires regabiwrappers")
+@@ -176,6 +195,9 @@ func ParseGOEXPERIMENT(goos, goarch, goexp string) (*ExperimentFlags, error) {
+ 		}
+ 		flags.SIMDStable = true
  	}
 +	if flags.BoringCrypto {
 +		return nil, fmt.Errorf("GOEXPERIMENT boringcrypto is not supported in the Microsoft build of Go")
@@ -4005,10 +4128,10 @@ index 0ede05787de83f..ce3a0ee6a841c4 100644
  }
  
 diff --git a/src/internal/cfg/cfg.go b/src/internal/cfg/cfg.go
-index 9329769721b7de..1724afb71b851e 100644
+index a8c2e2e5fe0c9c6a87c1b3e6c0c555e09722c838..169e829a4674e1e804b9adaf164ff4a54d558216 100644
 --- a/src/internal/cfg/cfg.go
 +++ b/src/internal/cfg/cfg.go
-@@ -70,5 +70,6 @@ const KnownEnv = `
+@@ -71,5 +71,6 @@ const KnownEnv = `
  	GOWASM
  	GOWORK
  	GO_EXTLINK_ENABLED
@@ -4016,10 +4139,10 @@ index 9329769721b7de..1724afb71b851e 100644
  	PKG_CONFIG
  `
 diff --git a/src/internal/platform/supported.go b/src/internal/platform/supported.go
-index 86dc5ae15b56bb..e54c1ac580cce1 100644
+index 7a8dc9fc9cbda8e916676fa74f955c3fde0d119f..9cd3298f24131aed67081a100b79bc4dc8993101 100644
 --- a/src/internal/platform/supported.go
 +++ b/src/internal/platform/supported.go
-@@ -295,3 +295,13 @@ func FirstClass(goos, goarch string) bool {
+@@ -311,3 +311,13 @@ func FirstClass(goos, goarch string) bool {
  func Broken(goos, goarch string) bool {
  	return distInfo[OSArch{goos, goarch}].Broken
  }
@@ -4035,7 +4158,7 @@ index 86dc5ae15b56bb..e54c1ac580cce1 100644
 +}
 diff --git a/src/internal/systemcrypto/systemcrypto.go b/src/internal/systemcrypto/systemcrypto.go
 new file mode 100644
-index 00000000000000..71c1923a270646
+index 0000000000000000000000000000000000000000..71c1923a270646b39346ed2824335506d9cde818
 --- /dev/null
 +++ b/src/internal/systemcrypto/systemcrypto.go
 @@ -0,0 +1,20 @@
@@ -4061,7 +4184,7 @@ index 00000000000000..71c1923a270646
 +}
 diff --git a/src/internal/systemcrypto/systemcrypto_test.go b/src/internal/systemcrypto/systemcrypto_test.go
 new file mode 100644
-index 00000000000000..5cf11348f881dc
+index 0000000000000000000000000000000000000000..5cf11348f881dc6988d58be62959df49d947c674
 --- /dev/null
 +++ b/src/internal/systemcrypto/systemcrypto_test.go
 @@ -0,0 +1,60 @@
@@ -4126,10 +4249,10 @@ index 00000000000000..5cf11348f881dc
 +	}
 +}
 diff --git a/src/net/lookup_test.go b/src/net/lookup_test.go
-index 33fa721f11da53..03b12609eb563a 100644
+index efe93d77d1a424b5319c60315e5d4e597e5bc81c..439e9116941ee2fcde8170d90e57163915df5551 100644
 --- a/src/net/lookup_test.go
 +++ b/src/net/lookup_test.go
-@@ -1501,6 +1501,9 @@ func TestLookupPortIPNetworkString(t *testing.T) {
+@@ -1539,6 +1539,9 @@ func TestLookupPortIPNetworkString(t *testing.T) {
  }
  
  func TestLookupNoSuchHost(t *testing.T) {
@@ -4139,35 +4262,8 @@ index 33fa721f11da53..03b12609eb563a 100644
  	mustHaveExternalNetwork(t)
  
  	const testNXDOMAIN = "invalid.invalid."
-diff --git a/src/os/exec/exec_test.go b/src/os/exec/exec_test.go
-index 4f39d9bbe345a8..b372f4077a3fe3 100644
---- a/src/os/exec/exec_test.go
-+++ b/src/os/exec/exec_test.go
-@@ -15,6 +15,7 @@ import (
- 	"flag"
- 	"fmt"
- 	"internal/poll"
-+	"internal/systemcrypto"
- 	"internal/testenv"
- 	"io"
- 	"log"
-@@ -692,6 +693,14 @@ func TestExtraFiles(t *testing.T) {
- 		t.Skipf("skipping test on %q", runtime.GOOS)
- 	}
- 
-+	if systemcrypto.Enabled() && runtime.GOOS == "linux" {
-+		// OpenSSL default behavior is to maintain open FDs to any
-+		// random devices that get used by the random number library.
-+		// Since those FDs are not marked FD_CLOEXEC or O_CLOEXEC,
-+		// they also get inherited by children.
-+		t.Skip("skipping test because test was run with systemcrypto on linux (OpenSSL)")
-+	}
-+
- 	// Force network usage, to verify the epoll (or whatever) fd
- 	// doesn't leak to the child,
- 	ln, err := net.Listen("tcp", "127.0.0.1:0")
 diff --git a/src/syscall/syscall_windows.go b/src/syscall/syscall_windows.go
-index b6911ef952b039..27e2191ddae6a7 100644
+index 3a82d7c1b983eefc15d8c75d39d09c4a1374b18c..f646504c244431bba951d2a1dce77865561fdaac 100644
 --- a/src/syscall/syscall_windows.go
 +++ b/src/syscall/syscall_windows.go
 @@ -14,10 +14,13 @@ import (

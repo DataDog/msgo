@@ -206,6 +206,41 @@ jobs:
           path: release-artifacts
           merge-multiple: true
 
+      - name: Generate SDK manifest for Bazel
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+          RELEASE_REPOSITORY: ${{ github.repository }}
+        run: |
+          python3 - <<'PY'
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+
+          tag = os.environ["RELEASE_TAG"]
+          version = tag.removeprefix("v")
+          base_url = f"https://github.com/{os.environ['RELEASE_REPOSITORY']}/releases/download/{tag}"
+          root = Path("release-artifacts")
+          arches = []
+          for goos, archive_arch, goarch, extension in [
+              ("linux", "amd64", "amd64", "tar.gz"),
+              ("linux", "arm64", "arm64", "tar.gz"),
+              ("linux", "armv6l", "arm", "tar.gz"),
+              ("windows", "amd64", "amd64", "zip"),
+          ]:
+              archive = root / f"go{version}.{goos}-{archive_arch}.{extension}"
+              sha256 = hashlib.file_digest(archive.open("rb"), "sha256").hexdigest()
+              if sha256 != archive.with_name(archive.name + ".sha256").read_text().strip():
+                  raise ValueError(f"Checksum mismatch: {archive.name}")
+              arches.append({
+                  "env": {"GOOS": goos, "GOARCH": goarch},
+                  "url": f"{base_url}/{archive.name}",
+                  "sha256": sha256,
+              })
+          (root / "assets.json").write_text(json.dumps({"version": version, "arches": arches}, indent=2) + "\n")
+          PY
+
       - name: List artifacts
         run: |
           echo "Downloaded artifacts:"
@@ -223,4 +258,7 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/')
         with:
           files: release-artifacts/*
+          prerelease: true
+          make_latest: false
+          body: 'Testing-only Microsoft Go build for Agent Go 1.28rc1 compatibility validation. Not an official Microsoft release.'
           generate_release_notes: true

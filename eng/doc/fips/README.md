@@ -9,6 +9,8 @@ See also:
 * [Cross-Platform Cryptography in the Microsoft build of Go](../CrossPlatformCryptography.md). A digestible overview of the information in the *FIPS 140 User Guide*.
 * [The Microsoft build of Go README](../../../README.md). Background information about the Microsoft build of Go and how to acquire it.
 * [The Microsoft internal policy `Microsoft.Security.Cryptography.10010`.][msc10010]
+- [SDL Cryptography Guidance on the eng.ms Microsoft-internal site.](https://eng.ms/docs/microsoft-security/ciso-organization/sr-assurance/cspa/sdl-home/sdl-home/cryptoguidance/index.html)
+  - [Go TLS specific guidance on eng.ms][sdl-cryptography-guidance-go-tls]
 
 # Crypto FIPS 140 support
 
@@ -327,6 +329,7 @@ The `libcrypto` shared library file name varies among different platforms, so a 
 
 - The base name is always `libcrypto.so.`
 - Well-known version strings are appended to the base name in this order:
+  - Since Go 1.28: `3` -> `4` -> `1.1` -> `11` -> `111`.
   - Since Go 1.25: `3` -> `1.1` -> `11` -> `111`.
   - Prior to Go 1.25: `3` -> `1.1` -> `11` -> `111` -> `1.0.2` -> `1.0.0`.
 - This may find multiple libraries installed on the machine, so to pick one:
@@ -461,6 +464,10 @@ A program running in FIPS mode can claim it is using a FIPS-certified cryptograp
 
 This list of major changes is intended for quick reference and for access to historical information about versions that are no longer supported. The behavior of all in-support versions are documented in the sections above with notes for version-specific differences where necessary.
 
+### Go 1.28 (Feb 2027)
+
+- The OpenSSL backend supports OpenSSL 4.
+
 ### Go 1.27 (Aug 2026)
 
 - Support for `GODEBUG=fips140=only` has been added. It acts as `fips140=on`, but also panics if a non-FIPS-approved algorithm is used.
@@ -581,3 +588,5 @@ See the [Microsoft build of Go 1.24 FIPS changes](https://devblogs.microsoft.com
 [OpenSSL features]: https://github.com/openssl/openssl/blob/4114964865435edc475c9ba49a7fa2b78956ab76/INSTALL.md#enable-and-disable-features
 [Azure Linux]: https://github.com/microsoft/azurelinux
 [msc10010]: https://liquid.microsoft.com/Web/Object/Read/MS.Security/Requirements/Microsoft.Security.Cryptography.10010
+[sdl-cryptography-guidance]: https://eng.ms/cid/b5437122-538b-4385-9064-e808af077d57/fid/8d1c15599a45f916f3f2d25b7b9a5418683a2bec5a6e139b9848665804343ba8
+[sdl-cryptography-guidance-go-tls]: https://eng.ms/cid/b5437122-538b-4385-9064-e808af077d57/fid/93e418815c8fd7b413ba8f1848735f11b19f462236954209f8dd5256d3f7c9fa

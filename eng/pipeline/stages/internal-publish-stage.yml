@@ -29,7 +29,9 @@ stages:
   - stage: PrePublish
     displayName: Pre Internal Publish
     ${{ if eq(parameters.publishExistingRunID, 'nil') }}:
-      dependsOn: Sign
+      dependsOn:
+        - ${{ each platform in split(parameters.ctx['GoSigningPlatforms'], ',') }}:
+          - Sign_${{ platform }}
     ${{ else }}:
       dependsOn: []
 
@@ -52,10 +54,21 @@ stages:
               # https://eng.ms/docs/cloud-ai-platform/devdiv/one-engineering-system-1es/1es-docs/1es-pipeline-templates/features/sbom#specifying-sbom-build-drop-path-build-component-path-package-name-and-package-version-per-1es-pt-output
               sbomBuildDropPath: $(Pipeline.Workspace)/Binaries Signed
               artifact: BuildAssetsInternal
+              condition: succeeded()
+            - output: pipelineArtifact
+              path: $(Pipeline.Workspace)/Binaries Signed/assets.json
+              sbomBuildDropPath: $(Pipeline.Workspace)/Binaries Signed
+              artifact: BuildAssetsInternal diagnostics $(System.StageAttempt)-$(System.JobAttempt)
+              condition: not(succeeded())
             - ${{ if parameters.publishSymbols }}:
               - output: pipelineArtifact
                 path: $(Pipeline.Workspace)/Symbols
                 artifact: SymbolsInternal
+                condition: succeeded()
+              - output: pipelineArtifact
+                path: $(Pipeline.Workspace)/Symbols
+                artifact: SymbolsInternal diagnostics $(System.StageAttempt)-$(System.JobAttempt)
+                condition: not(succeeded())
 
         steps:
           - template: ../steps/checkout-windows-task.yml
@@ -64,6 +77,7 @@ stages:
 
           - template: ../steps/download-signed-binaries-task.yml
             parameters:
+              ctx: ${{ parameters.ctx }}
               runID: ${{ parameters.publishExistingRunID }}
 
           - pwsh: |
@@ -143,6 +157,7 @@ stages:
 
           - template: ../steps/download-signed-binaries-task.yml
             parameters:
+              ctx: ${{ parameters.ctx }}
               runID: ${{ parameters.publishExistingRunID }}
               ReleaseJob: true
 

@@ -7,10 +7,10 @@ module github.com/microsoft/go/_util
 go 1.26.0
 
 require (
-	github.com/golang-jwt/jwt/v5 v5.3.1
-	github.com/microsoft/go-infra v0.0.20
+	github.com/golang-jwt/jwt/v5 v5.4.0
+	github.com/microsoft/go-infra v0.0.23-0.20261209191952-d684687135da
 	github.com/microsoft/go-infra/goinstallscript v1.3.0
-	golang.org/x/net v0.61.0
+	golang.org/x/net v0.65.0
 )
 
 require (
@@ -23,14 +23,16 @@ require (
 	github.com/google/uuid v1.6.0 // indirect
 	github.com/huandu/xstrings v1.5.0 // indirect
 	github.com/microsoft/azure-devops-go-api/azuredevops/v7 v7.1.0 // indirect
+	github.com/microsoft/go-infra/assets v0.0.1 // indirect
 	github.com/mitchellh/copystructure v1.2.0 // indirect
 	github.com/mitchellh/reflectwalk v1.0.2 // indirect
 	github.com/shopspring/decimal v1.4.0 // indirect
 	github.com/spf13/cast v1.7.0 // indirect
-	go.yaml.in/yaml/v4 v4.0.0-rc.6 // indirect
-	golang.org/x/crypto v0.58.0 // indirect
-	golang.org/x/oauth2 v0.37.0 // indirect
-	golang.org/x/text v0.43.0 // indirect
+	go.yaml.in/yaml/v4 v4.0.0 // indirect
+	golang.org/x/crypto v0.61.0 // indirect
+	golang.org/x/mod v0.43.0 // indirect
+	golang.org/x/oauth2 v0.38.0 // indirect
+	golang.org/x/text v0.45.0 // indirect
 )
 
 tool github.com/microsoft/go-infra/cmd/pipelineymlgen
