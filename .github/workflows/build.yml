@@ -148,6 +148,18 @@ jobs:
           cd go/src
           .\make.bat
 
+      - name: Verify GOPATH-mode stdlib backend selection
+        if: matrix.target_os == 'linux' && !matrix.cross_compile
+        env:
+          GO111MODULE: 'off'
+          GOWORK: 'off'
+        run: |
+          files=$(./go/bin/go list -deps -f '{{if eq .ImportPath "vendor/github.com/microsoft/go/cryptobackend/ecdh"}}{{join .GoFiles "\n"}}{{end}}' std)
+          grep -Fxq ecdh_msgostd.go <<< "$files"
+          if grep -Fxq ecdh_nomsgostd.go <<< "$files"; then
+            exit 1
+          fi
+
       # - name: Run short tests (Unix, native builds only)
       #   if: matrix.target_os != 'windows' && !matrix.cross_compile
       #   run: |

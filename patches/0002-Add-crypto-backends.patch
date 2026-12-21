@@ -626,7 +626,7 @@ index 431559c6974a8f0798e00e276b9c866b7d18838c..10246f06a85180aef97b796a01d971fb
  		}
  		data.p.ImportPath = r.path
  
-@@ -1017,6 +1019,42 @@ func loadPackageData(ld *modload.Loader, ctx context.Context, path, parentPath,
+@@ -1017,6 +1019,51 @@ func loadPackageData(ld *modload.Loader, ctx context.Context, path, parentPath,
  	return p, loaded, err
  }
  
@@ -645,7 +645,16 @@ index 431559c6974a8f0798e00e276b9c866b7d18838c..10246f06a85180aef97b796a01d971fb
 +	if !isCryptobackendImport(path) {
 +		return false
 +	}
-+	return parentIsStd || isStdCryptobackendDir(dir)
++	if parentIsStd || isStdCryptobackendDir(dir) {
++		return true
++	}
++	// In GOPATH mode, std loads the GOROOT-vendored backend as top-level
++	// packages before go/build has resolved their directories.
++	if dir != "" || cfg.GOROOTsrc == "" || !str.HasPathPrefix(path, "vendor/github.com/microsoft/go/cryptobackend") {
++		return false
++	}
++	isDir, err := fsys.IsDir(filepath.Join(cfg.GOROOTsrc, filepath.FromSlash(path)))
++	return err == nil && isDir
 +}
 +
 +func isCryptobackendImport(path string) bool {
@@ -669,7 +678,7 @@ index 431559c6974a8f0798e00e276b9c866b7d18838c..10246f06a85180aef97b796a01d971fb
  // importSpec describes an import declaration in source code. It is used as a
  // cache key for resolvedImportCache.
  type importSpec struct {
-@@ -1538,6 +1576,9 @@ func disallowInternal(ld *modload.Loader, ctx context.Context, srcDir string, im
+@@ -1538,6 +1585,9 @@ func disallowInternal(ld *modload.Loader, ctx context.Context, srcDir string, im
  		}
  		goto Error
  	}
@@ -679,7 +688,7 @@ index 431559c6974a8f0798e00e276b9c866b7d18838c..10246f06a85180aef97b796a01d971fb
  
  	if p.Module == nil {
  		parent := p.Dir[:i+len(p.Dir)-len(p.ImportPath)]
-@@ -2443,6 +2484,9 @@ func (p *Package) setBuildInfo(ctx context.Context, f *modfetch.Fetcher, autoVCS
+@@ -2443,6 +2493,9 @@ func (p *Package) setBuildInfo(ctx context.Context, f *modfetch.Fetcher, autoVCS
  			buildmode = "archive"
  		}
  	}
